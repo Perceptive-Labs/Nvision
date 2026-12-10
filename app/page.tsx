@@ -268,15 +268,6 @@ function HomeContent() {
       activeModule={activeModule}
       requirementsCount={requirements.length}
       activeVersions={activeVersions}
-      topAction={
-        <button
-          type="button"
-          onClick={() => openQuotationPage(activeRequirement.id)}
-          className="rounded-sm bg-nv-dark px-3.5 py-1.5 text-xs font-medium text-nv-dark-ink hover:bg-nv-dark-hover transition-colors cursor-pointer"
-        >
-          Active Quotation
-        </button>
-      }
       onSelectModule={setActiveModule}
       onResetDemo={handleResetDemo}
     >

@@ -275,7 +275,6 @@ export function RequirementCardTab({
             </thead>
             <tbody className="divide-y divide-nv-divider text-xs">
               {requirements.map((item) => {
-                const isSelected = item.id === requirement.id;
                 const itemTotals = calculateQuotationTotals(
                   item,
                   formula,
@@ -311,11 +310,7 @@ export function RequirementCardTab({
                         }
                       }
                     }}
-                    className={`group transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-nv-tint/45 hover:bg-nv-tint/80"
-                        : "hover:bg-nv-surface-alt"
-                    }`}
+                    className="group transition-colors cursor-pointer hover:bg-nv-surface-alt"
                   >
                     <td className="py-3.5 pl-5 pr-3 align-middle whitespace-nowrap">
                       <div className="font-mono font-semibold text-nv-accent">

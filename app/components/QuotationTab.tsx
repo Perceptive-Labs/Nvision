@@ -152,7 +152,6 @@ export function QuotationTab({
             </thead>
             <tbody className="divide-y divide-nv-divider text-xs">
               {requirements.map((item) => {
-                const isSelected = item.id === requirement.id;
                 const itemVersions = versionsByQuote[item.id] ?? [];
                 const customVers = itemVersions.filter((v) => !v.isBase);
                 const confirmedVer = itemVersions.find((v) => v.isConfirmed);
@@ -192,11 +191,7 @@ export function QuotationTab({
                         }
                       }
                     }}
-                    className={`group transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-nv-tint/45 hover:bg-nv-tint/80"
-                        : "hover:bg-nv-surface-alt"
-                    }`}
+                    className="group transition-colors cursor-pointer hover:bg-nv-surface-alt"
                   >
                     <td className="py-3.5 pl-5 pr-3 align-middle whitespace-nowrap">
                       <div className="font-mono font-semibold text-nv-accent">
