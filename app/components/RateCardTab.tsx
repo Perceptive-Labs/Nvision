@@ -54,14 +54,32 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
     e.preventDefault();
     if (!activeGroup) return;
     const trimmed = newCategoryName.trim();
-    if (!trimmed) return;
+    const tierName =
+      trimmed || `New Tier ${activeGroup.categories.length + 1}`;
+    const ts = Date.now();
+    const groupLower = activeGroup.name.toLowerCase();
+
+    const defaultSpecs = groupLower.includes("gold")
+      ? [
+          { id: `spec-${ts}-1`, character: "Purity", value: "" },
+          { id: `spec-${ts}-2`, character: "Rate / Gram", value: "0" },
+          { id: `spec-${ts}-3`, character: "Labour / Gram", value: "0" },
+          { id: `spec-${ts}-4`, character: "Color", value: "Yellow" },
+        ]
+      : groupLower.includes("diamond") || groupLower.includes("gemstone")
+      ? [
+          { id: `spec-${ts}-1`, character: "Shape", value: "Round" },
+          { id: `spec-${ts}-2`, character: "Colour", value: "" },
+          { id: `spec-${ts}-3`, character: "Clarity", value: "" },
+          { id: `spec-${ts}-4`, character: "Cutting", value: "Excellent" },
+          { id: `spec-${ts}-5`, character: "Rs / Carat", value: "0" },
+        ]
+      : [{ id: `spec-${ts}-1`, character: "Rate / Unit", value: "0" }];
 
     const newCat: RateCategory = {
-      id: `cat-${Date.now()}`,
-      name: trimmed,
-      specs: [
-        { id: `spec-${Date.now()}-1`, character: "Rate / Unit", value: "0" },
-      ],
+      id: `cat-${ts}`,
+      name: tierName,
+      specs: defaultSpecs,
     };
 
     onChange(
@@ -189,14 +207,14 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
   };
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-4">
       {/* Page Title */}
-      <div className="pb-5 border-b border-nv-border flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="pb-3.5 border-b border-nv-border flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-editorial text-3xl font-semibold tracking-tight text-nv-ink">
+          <h1 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-nv-ink">
             Material Rate Card
           </h1>
-          <p className="text-xs text-nv-ink-3 mt-1">
+          <p className="text-xs text-nv-ink-3 mt-0.5">
             Configure purity tiers, diamond qualities, and per-carat/gram tariffs
           </p>
         </div>
@@ -313,12 +331,12 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
         <section className="lg:col-span-9 divide-y divide-nv-border">
           {activeGroup ? (
             <>
-              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-editorial text-2xl font-semibold text-nv-ink">
+                  <h2 className="font-editorial text-xl font-semibold text-nv-ink">
                     {activeGroup.name}
                   </h2>
-                  <p className="text-xs text-nv-ink-3 mt-0.5">
+                  <p className="text-[11px] text-nv-ink-3">
                     {activeGroup.description}
                   </p>
                 </div>
@@ -349,18 +367,21 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
                   configure its specifications.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:gap-px bg-nv-border">
-                  {activeGroup.categories.map((cat) => {
+                <div className="grid grid-cols-1 md:grid-cols-2 bg-nv-surface">
+                  {activeGroup.categories.map((cat, idx) => {
                     const draft = newSpecDrafts[cat.id] ?? {
                       character: "",
                       value: "",
                     };
+                    const isLeftCol = idx % 2 === 0;
                     return (
                       <div
                         key={cat.id}
-                        className="bg-nv-surface p-5 flex flex-col justify-between space-y-3"
+                        className={`bg-nv-surface p-3.5 sm:p-4 flex flex-col justify-between space-y-2 border-b border-nv-border ${
+                          isLeftCol ? "md:border-r md:border-nv-border" : ""
+                        }`}
                       >
-                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-nv-divider">
+                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-nv-divider">
                           <input
                             type="text"
                             value={cat.name}
@@ -437,7 +458,7 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
                           ))}
                         </div>
 
-                        <div className="pt-2 border-t border-nv-divider grid grid-cols-12 gap-2 items-center">
+                        <div className="pt-1.5 border-t border-nv-divider grid grid-cols-12 gap-1.5 items-center">
                           <input
                             type="text"
                             placeholder="Attribute"
@@ -448,7 +469,7 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
                                 [cat.id]: { ...draft, character: e.target.value },
                               }))
                             }
-                            className="col-span-5 rounded-sm border border-dashed border-nv-border-input bg-nv-surface px-2 py-1 text-xs focus:outline-none focus:border-nv-accent"
+                            className="col-span-5 rounded-sm border border-dashed border-nv-border-input bg-nv-surface px-2 py-0.5 text-[11px] focus:outline-none focus:border-nv-accent"
                           />
                           <input
                             type="text"
@@ -466,12 +487,12 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
                                 handleAddSpec(cat.id);
                               }
                             }}
-                            className="col-span-5 rounded-sm border border-dashed border-nv-border-input bg-nv-surface px-2 py-1 text-xs font-mono focus:outline-none focus:border-nv-accent"
+                            className="col-span-5 rounded-sm border border-dashed border-nv-border-input bg-nv-surface px-2 py-0.5 text-[11px] font-mono focus:outline-none focus:border-nv-accent"
                           />
                           <button
                             type="button"
                             onClick={() => handleAddSpec(cat.id)}
-                            className="col-span-2 rounded-sm bg-nv-surface-warm hover:bg-nv-border-warm text-nv-ink py-1 text-[11px] font-medium transition-colors cursor-pointer"
+                            className="col-span-2 rounded-sm bg-nv-surface-warm hover:bg-nv-border-warm text-nv-ink py-0.5 text-[11px] font-medium transition-colors cursor-pointer"
                           >
                             Add
                           </button>

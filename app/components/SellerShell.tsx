@@ -101,7 +101,7 @@ export const SELLER_NAV_ITEMS: NavItem[] = [
 interface SellerShellProps {
   activeModule: ModuleId;
   requirementsCount: number;
-  activeVersions: QuoteVersion[];
+  activeVersions?: QuoteVersion[];
   headerTitle?: string;
   headerSubtitle?: string;
   topAction?: React.ReactNode;
@@ -113,7 +113,6 @@ interface SellerShellProps {
 export function SellerShell({
   activeModule,
   requirementsCount,
-  activeVersions,
   headerTitle,
   headerSubtitle,
   topAction,
@@ -123,7 +122,6 @@ export function SellerShell({
 }: SellerShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const customVersionCount = activeVersions.filter((v) => !v.isBase).length;
   const currentNav =
     SELLER_NAV_ITEMS.find((item) => item.id === activeModule) ??
     SELLER_NAV_ITEMS[0];
@@ -207,11 +205,6 @@ export function SellerShell({
                     {item.id === "requirement" && requirementsCount > 0 && (
                       <span className="font-mono text-[11px] text-nv-ink-4 tabular-nums shrink-0">
                         {requirementsCount}
-                      </span>
-                    )}
-                    {item.id === "quotation" && customVersionCount > 0 && (
-                      <span className="font-mono text-[11px] text-nv-accent shrink-0">
-                        v{activeVersions.length}
                       </span>
                     )}
                   </button>
@@ -333,7 +326,7 @@ export function SellerShell({
         </header>
 
         {/* Main Open Workspace */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full">
+        <main className="flex-1 px-4 py-4 sm:px-6 sm:py-5 lg:px-7 lg:py-5 w-full">
           {children}
         </main>
       </div>
