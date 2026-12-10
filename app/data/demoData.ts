@@ -123,6 +123,7 @@ export const INITIAL_RATE_CARD: MaterialGroup[] = [
 ];
 
 export const INITIAL_REQUIREMENT: CustomerRequirement = {
+  id: "req-1",
   quotationNo: "NV-2026-0418",
   date: "2026-12-07",
   customerName: "Aarav Mehta",
@@ -196,6 +197,38 @@ export const INITIAL_REQUIREMENT: CustomerRequirement = {
   ],
   gstPercent: 3,
 };
+
+export function createBlankRequirement(
+  id: string,
+  quotationNo: string,
+  preparedBy = "Kajal"
+): CustomerRequirement {
+  return {
+    id,
+    quotationNo,
+    date: new Date().toISOString().slice(0, 10),
+    customerName: "",
+    customerPhone: "",
+    productName: "",
+    productImage: demoRingImg.src,
+    productSize: "",
+    preparedBy,
+    goldRateMode: "fix",
+    clientRemark: "",
+    ourRemark: "",
+    goldCategoryId: "cat-18kt",
+    goldColor: "Yellow Gold",
+    goldGrossWeight: 0,
+    goldRatePerGram: 6270,
+    labourPerGram: 1200,
+    stones: [],
+    otherCharges: INITIAL_REQUIREMENT.otherCharges.map((item) => ({
+      ...item,
+      amount: 0,
+    })),
+    gstPercent: 3,
+  };
+}
 
 export const INITIAL_FORMULA_CONFIG: FormulaConfig = {
   autoGoldFrom24KT: false,

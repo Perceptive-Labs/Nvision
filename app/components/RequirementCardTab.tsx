@@ -6,10 +6,12 @@ import {
   CustomerRequirement,
   FormulaConfig,
   MaterialGroup,
+  QuoteVersion,
   StoneGroupType,
   StoneRequirementRow,
   UnitType,
 } from "../types/quotation";
+import { ProductPhotoUploader } from "./ProductPhotoUploader";
 import {
   calcStoneAmount,
   calcStoneTotalWeight,
@@ -20,9 +22,23 @@ import {
 
 interface RequirementCardTabProps {
   requirement: CustomerRequirement;
+  requirements: CustomerRequirement[];
+  versionsByQuote: Record<string, QuoteVersion[]>;
+  viewMode: "list" | "detail";
   rateCard: MaterialGroup[];
   formula: FormulaConfig;
+  onViewModeChange: (mode: "list" | "detail") => void;
+  onSelectRequirement: (id: string) => void;
+  onOpenRequirementDetail?: (id: string) => void;
+  onOpenQuotationDetail?: (id: string) => void;
+  onCreateRequirement: (mode: "blank" | "duplicate") => void;
+  onDeleteRequirement: (id: string) => void;
   onChange: (updated: CustomerRequirement) => void;
+  onSave?: () => void;
+  onDiscard?: () => void;
+  isDirty?: boolean;
+  isNew?: boolean;
+  justSaved?: boolean;
   onGoToQuotation: () => void;
 }
 
@@ -44,9 +60,23 @@ function parseNumericSpec(val: string | undefined): number | null {
 
 export function RequirementCardTab({
   requirement,
+  requirements,
+  versionsByQuote,
+  viewMode,
   rateCard,
   formula,
+  onViewModeChange,
+  onSelectRequirement,
+  onOpenRequirementDetail,
+  onOpenQuotationDetail,
+  onCreateRequirement,
+  onDeleteRequirement,
   onChange,
+  onSave,
+  onDiscard,
+  isDirty = false,
+  isNew = false,
+  justSaved = false,
   onGoToQuotation,
 }: RequirementCardTabProps) {
   const goldGroup =
@@ -133,8 +163,228 @@ export function RequirementCardTab({
     });
   };
 
+  if (viewMode === "list") {
+    return (
+      <div className="space-y-6 pb-6">
+        {/* Customer Requirements List View */}
+        <section className="bg-white border border-[#E7E2D8] rounded-xl p-4 sm:p-5 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 mb-4 border-b border-[#F0ECE3]">
+            <div>
+              <h2 className="text-sm sm:text-base font-semibold text-[#18181B]">
+                Customer Requirements ({requirements.length})
+              </h2>
+              <p className="text-xs text-[#64605A]">
+                Click any requirement card to open and edit its details, or jump directly to its linked quotation
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onCreateRequirement("blank")}
+                className="rounded-lg bg-[#9A722A] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#825F21] transition-colors cursor-pointer"
+              >
+                + New Requirement
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {requirements.map((item) => {
+              const isSelected = item.id === requirement.id;
+              const itemTotals = calculateQuotationTotals(item, formula);
+              const itemVersions = versionsByQuote[item.id] ?? [];
+              const customCount = itemVersions.filter((v) => !v.isBase).length;
+              const confirmedVer = itemVersions.find((v) => v.isConfirmed);
+
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => {
+                    if (onOpenRequirementDetail) {
+                      onOpenRequirementDetail(item.id);
+                    } else {
+                      onSelectRequirement(item.id);
+                      onViewModeChange("detail");
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      if (onOpenRequirementDetail) {
+                        onOpenRequirementDetail(item.id);
+                      } else {
+                        onSelectRequirement(item.id);
+                        onViewModeChange("detail");
+                      }
+                    }
+                  }}
+                  className={`group rounded-xl border p-3.5 transition-all cursor-pointer relative ${
+                    isSelected
+                      ? "bg-[#FDF9F0] border-[#9A722A] shadow-xs"
+                      : "bg-[#FAF8F5] border-[#E7E2D8] hover:border-[#C9A35B] hover:bg-white"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-10 h-10 rounded-lg overflow-hidden bg-white border border-[#E7E2D8] shrink-0 relative flex items-center justify-center">
+                        {item.productImage ? (
+                          <Image
+                            src={item.productImage}
+                            alt={item.productName || "Product"}
+                            fill
+                            unoptimized
+                            className="object-cover"
+                          />
+                        ) : (
+                          <span className="text-[10px] text-[#8C867D]">No img</span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] font-mono font-semibold text-[#825F21]">
+                            {item.quotationNo}
+                          </span>
+                          {isSelected && (
+                            <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[#18181B] text-[#E6C78B]">
+                              Active
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-sm font-semibold text-[#18181B] truncate mt-0.5">
+                          {item.customerName || "Untitled Customer"}
+                        </div>
+                      </div>
+                    </div>
+
+                    {requirements.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteRequirement(item.id);
+                        }}
+                        title="Delete requirement"
+                        className="text-[#8C867D] hover:text-red-600 text-xs px-1 cursor-pointer"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="text-xs text-[#64605A] truncate mb-3">
+                    {item.productName || "No product specified"}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#E7E2D8]/80">
+                    <span className="text-xs font-mono font-bold tabular-nums text-[#18181B]">
+                      {formatINR(itemTotals.estimatedInvoiceAmount)}
+                    </span>
+
+                    <div className="flex items-center gap-1.5">
+                      {customCount > 0 && (
+                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white border border-[#E6D5B3] text-[#825F21]">
+                          {customCount + 1} vers
+                        </span>
+                      )}
+                      {confirmedVer && (
+                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800">
+                          ✓ Confirmed
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (onOpenQuotationDetail) {
+                            onOpenQuotationDetail(item.id);
+                          } else {
+                            onSelectRequirement(item.id);
+                            onGoToQuotation();
+                          }
+                        }}
+                        className="text-[11px] font-medium text-[#9A722A] hover:underline cursor-pointer ml-1"
+                      >
+                        Quote →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 pb-6">
+      {/* Back to List + Active Requirement Bar */}
+      <div className="bg-white border border-[#E7E2D8] rounded-xl px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onViewModeChange("list")}
+            className="text-sm font-medium text-[#4A4742] hover:text-[#18181B] cursor-pointer"
+          >
+            ← All Customer Requirements ({requirements.length})
+          </button>
+          <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-[#FDF9F0] border border-[#E6D5B3] text-[#825F21] font-semibold">
+            {requirement.quotationNo}
+          </span>
+          <span className="text-xs text-[#64605A] font-medium">
+            {requirement.customerName || "Untitled Customer"}
+          </span>
+          {isDirty && (
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800">
+              {isNew ? "Unsaved New Draft" : "Unsaved Changes"}
+            </span>
+          )}
+          {!isDirty && justSaved && (
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
+              ✓ Saved
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {isDirty && !isNew && onDiscard && (
+            <button
+              type="button"
+              onClick={onDiscard}
+              className="rounded-lg border border-[#D8D1C5] bg-white px-3 py-1.5 text-xs font-medium text-[#4A4742] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+            >
+              Discard
+            </button>
+          )}
+          {onSave && (
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={!isDirty && !isNew}
+              className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                isDirty || isNew
+                  ? "bg-[#9A722A] text-white hover:bg-[#825F21]"
+                  : "bg-[#EFEAE0] text-[#8C867D] cursor-default"
+              }`}
+            >
+              {justSaved && !isDirty ? "✓ Saved" : "Save Requirement"}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onGoToQuotation}
+            disabled={isNew}
+            title={isNew ? "Save requirement first to view its quotation" : undefined}
+            className="rounded-lg bg-[#18181B] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#27272A] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            View Linked Quotation →
+          </button>
+        </div>
+      </div>
+
       {/* 1. Customer & Product Details */}
       <section className="bg-white border border-[#E7E2D8] rounded-xl p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-[#F0ECE3]">
@@ -152,20 +402,20 @@ export function RequirementCardTab({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Product Image Preview */}
-          <div className="lg:col-span-3 flex flex-col items-center justify-center rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3">
-            <div className="w-full aspect-square max-w-[180px] rounded-lg overflow-hidden bg-white border border-[#E7E2D8] flex items-center justify-center relative">
-              <Image
-                src={requirement.productImage}
-                alt={requirement.productName || "Jewellery product"}
-                fill
-                unoptimized
-                className="object-cover"
-              />
-            </div>
-            <span className="text-[11px] font-medium text-[#64605A] mt-2 text-center">
-              {requirement.productName}
-            </span>
+          {/* Product Image Upload & Preview */}
+          <div className="lg:col-span-3 flex">
+            <ProductPhotoUploader
+              productImage={requirement.productImage}
+              referenceImages={requirement.referenceImages}
+              productName={requirement.productName}
+              onChange={(nextImage, nextRefs) =>
+                onChange({
+                  ...requirement,
+                  productImage: nextImage,
+                  referenceImages: nextRefs,
+                })
+              }
+            />
           </div>
 
           <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -709,13 +959,31 @@ export function RequirementCardTab({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onGoToQuotation}
-          className="w-full sm:w-auto rounded-lg bg-[#18181B] px-5 py-2 text-sm font-medium text-white hover:bg-[#27272A] transition-colors cursor-pointer"
-        >
-          View Quotation →
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+          {onSave && (
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={!isDirty && !isNew}
+              className={`w-full sm:w-auto rounded-lg px-5 py-2 text-sm font-semibold transition-colors cursor-pointer ${
+                isDirty || isNew
+                  ? "bg-[#9A722A] text-white hover:bg-[#825F21]"
+                  : "bg-[#EFEAE0] text-[#8C867D] cursor-default"
+              }`}
+            >
+              {justSaved && !isDirty ? "✓ Saved" : "Save Requirement"}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onGoToQuotation}
+            disabled={isNew}
+            title={isNew ? "Save requirement first to view its quotation" : undefined}
+            className="w-full sm:w-auto rounded-lg bg-[#18181B] px-5 py-2 text-sm font-medium text-white hover:bg-[#27272A] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            View Quotation →
+          </button>
+        </div>
       </div>
     </div>
   );

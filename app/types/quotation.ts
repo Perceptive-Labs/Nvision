@@ -47,12 +47,14 @@ export interface OtherChargeItem {
 }
 
 export interface CustomerRequirement {
+  id: string;
   quotationNo: string;
   date: string;
   customerName: string;
   customerPhone: string;
   productName: string;
   productImage: string;
+  referenceImages?: string[];
   productSize: string;
   preparedBy: string;
   goldRateMode: "fix" | "open";
@@ -91,8 +93,11 @@ export interface FormulaConfig {
 
 export interface QuoteVersion {
   id: string;
+  quoteId: string;
   label: string;
   isBase: boolean;
+  isConfirmed?: boolean;
+  confirmedAt?: string;
   createdAt: string;
   requirement: CustomerRequirement;
 }

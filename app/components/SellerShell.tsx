@@ -1,0 +1,331 @@
+"use client";
+
+import React, { useState } from "react";
+import { QuoteVersion } from "../types/quotation";
+
+export type ModuleId = "requirement" | "quotation" | "rate-card" | "formula";
+
+interface NavItem {
+  id: ModuleId;
+  label: string;
+  subtitle: string;
+  group: "desk" | "masters";
+  icon: React.ReactNode;
+}
+
+export const SELLER_NAV_ITEMS: NavItem[] = [
+  {
+    id: "requirement",
+    label: "Customer Requirement",
+    subtitle: "Manage multiple customer requirements & link each to its quotation",
+    group: "desk",
+    icon: (
+      <svg
+        className="w-4 h-4 shrink-0"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+        <rect x="9" y="3" width="6" height="4" rx="1" />
+        <path d="M9 12h6" />
+        <path d="M9 16h4" />
+      </svg>
+    ),
+  },
+  {
+    id: "quotation",
+    label: "Quotation",
+    subtitle: "Client-ready NVision estimate, customer versions & printable PDF",
+    group: "desk",
+    icon: (
+      <svg
+        className="w-4 h-4 shrink-0"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="8" y1="13" x2="16" y2="13" />
+        <line x1="8" y1="17" x2="13" y2="17" />
+      </svg>
+    ),
+  },
+  {
+    id: "rate-card",
+    label: "Rate Card",
+    subtitle: "Material groups, purity categories & character-value specs",
+    group: "masters",
+    icon: (
+      <svg
+        className="w-4 h-4 shrink-0"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <polygon points="12 2 2 7 12 12 22 7 12 2" />
+        <polyline points="2 17 12 22 22 17" />
+        <polyline points="2 12 12 17 22 12" />
+      </svg>
+    ),
+  },
+  {
+    id: "formula",
+    label: "Formula",
+    subtitle: "24KT conversion, wastage, labour, stone & rounding rules",
+    group: "masters",
+    icon: (
+      <svg
+        className="w-4 h-4 shrink-0"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M9 17H7A5 5 0 0 1 7 7h2" />
+        <path d="M15 7h2a5 5 0 1 1 0 10h-2" />
+        <line x1="8" y1="12" x2="16" y2="12" />
+      </svg>
+    ),
+  },
+];
+
+interface SellerShellProps {
+  activeModule: ModuleId;
+  requirementsCount: number;
+  activeVersions: QuoteVersion[];
+  headerTitle?: string;
+  headerSubtitle?: string;
+  topAction?: React.ReactNode;
+  onSelectModule: (id: ModuleId) => void;
+  onResetDemo: () => void;
+  children: React.ReactNode;
+}
+
+export function SellerShell({
+  activeModule,
+  requirementsCount,
+  activeVersions,
+  headerTitle,
+  headerSubtitle,
+  topAction,
+  onSelectModule,
+  onResetDemo,
+  children,
+}: SellerShellProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const customVersionCount = activeVersions.filter((v) => !v.isBase).length;
+
+  const currentNav =
+    SELLER_NAV_ITEMS.find((item) => item.id === activeModule) ??
+    SELLER_NAV_ITEMS[0];
+
+  const deskItems = SELLER_NAV_ITEMS.filter((i) => i.group === "desk");
+  const masterItems = SELLER_NAV_ITEMS.filter((i) => i.group === "masters");
+
+  const handleNavClick = (id: ModuleId) => {
+    setMobileMenuOpen(false);
+    onSelectModule(id);
+  };
+
+  const renderSidebarContent = () => (
+    <div className="flex flex-col h-full justify-between p-4">
+      <div className="space-y-6">
+        {/* Brand */}
+        <div className="flex items-center gap-3 px-2 pt-1">
+          <div className="w-9 h-9 rounded-lg bg-[#18181B] flex items-center justify-center text-[#E6C78B] font-semibold text-sm shrink-0">
+            NV
+          </div>
+          <div>
+            <div className="text-base font-semibold tracking-tight text-[#18181B] leading-none">
+              NVision
+            </div>
+            <div className="text-[11px] text-[#64605A] mt-0.5">
+              Jewellery Studio
+            </div>
+          </div>
+        </div>
+
+        {/* Grouped Navigation */}
+        <nav aria-label="Primary modules" className="space-y-5">
+          <div>
+            <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8C867D]">
+              Quotation Desk
+            </div>
+            <div className="space-y-1">
+              {deskItems.map((item) => {
+                const isActive = activeModule === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavClick(item.id)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer relative ${
+                      isActive
+                        ? "bg-[#FDF9F0] text-[#18181B] border border-[#E6D5B3]"
+                        : "text-[#4A4742] hover:bg-[#FAF8F5] hover:text-[#18181B] border border-transparent"
+                    }`}
+                  >
+                    {isActive && (
+                      <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#9A722A]" />
+                    )}
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={
+                          isActive ? "text-[#9A722A]" : "text-[#8C867D]"
+                        }
+                      >
+                        {item.icon}
+                      </span>
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {item.id === "requirement" && requirementsCount > 1 && (
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#EFEAE0] text-[#4A4742] shrink-0">
+                        {requirementsCount}
+                      </span>
+                    )}
+                    {item.id === "quotation" && customVersionCount > 0 && (
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#FDF9F0] border border-[#E6D5B3] text-[#825F21] shrink-0">
+                        v{activeVersions.length}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8C867D]">
+              Masters &amp; Rules
+            </div>
+            <div className="space-y-1">
+              {masterItems.map((item) => {
+                const isActive = activeModule === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavClick(item.id)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer relative ${
+                      isActive
+                        ? "bg-[#FDF9F0] text-[#18181B] border border-[#E6D5B3]"
+                        : "text-[#4A4742] hover:bg-[#FAF8F5] hover:text-[#18181B] border border-transparent"
+                    }`}
+                  >
+                    {isActive && (
+                      <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#9A722A]" />
+                    )}
+                    <span
+                      className={
+                        isActive ? "text-[#9A722A]" : "text-[#8C867D]"
+                      }
+                    >
+                      {item.icon}
+                    </span>
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      {/* Bottom Reset Button */}
+      <div className="pt-4 border-t border-[#F0ECE3]">
+        <button
+          type="button"
+          onClick={onResetDemo}
+          className="w-full rounded-lg border border-[#D8D1C5] bg-white py-1.5 text-xs font-medium text-[#4A4742] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+        >
+          Reset Demo Data
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-[#FAF8F5] text-[#18181B]">
+      {/* Desktop Left Sidebar */}
+      <aside className="no-print hidden lg:flex lg:flex-col w-64 shrink-0 bg-white border-r border-[#E7E2D8] sticky top-0 h-screen">
+        {renderSidebarContent()}
+      </aside>
+
+      {/* Mobile Sidebar Drawer */}
+      {mobileMenuOpen && (
+        <div className="no-print fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/30"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <aside className="relative w-64 max-w-[80vw] bg-white h-full border-r border-[#E7E2D8] z-10">
+            {renderSidebarContent()}
+          </aside>
+        </div>
+      )}
+
+      {/* Right Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Slim Top Context Bar */}
+        <header className="no-print h-14 bg-white border-b border-[#E7E2D8] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              className="lg:hidden rounded-lg border border-[#D8D1C5] p-1.5 text-[#4A4742] hover:bg-[#FAF8F5] cursor-pointer"
+            >
+              <svg
+                className="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-base font-semibold text-[#18181B] truncate">
+                {headerTitle ?? currentNav.label}
+              </h1>
+              <p className="text-xs text-[#64605A] truncate hidden sm:block">
+                {headerSubtitle ?? currentNav.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="hidden md:inline-block text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#FDF9F0] border border-[#E6D5B3] text-[#825F21]">
+              Demo Mode
+            </span>
+            {topAction}
+          </div>
+        </header>
+
+        {/* Main Workspace */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   INITIAL_FORMULA_CONFIG,
@@ -24,12 +24,15 @@ import {
   formatNumber,
 } from "../utils/quotationCalc";
 import {
+  STORAGE_KEYS,
   buildBaseVersion,
-  loadCustomerVersions,
+  confirmVersionForQuote,
   loadSellerState,
-  saveCustomerVersions,
+  loadVersionsForQuote,
+  saveVersionsForQuote,
 } from "../utils/demoStorage";
 import { QuotationDocument } from "../components/QuotationDocument";
+import { ProductPhotoUploader } from "../components/ProductPhotoUploader";
 
 const STONE_GROUPS: StoneGroupType[] = [
   "Small Diamond",
@@ -46,9 +49,26 @@ function parseNumericSpec(val: string | undefined): number | null {
   return Number.isFinite(num) ? num : null;
 }
 
+function resolveTargetRequirement(
+  requirements: CustomerRequirement[],
+  activeRequirementId: string,
+  requestedId: string | null
+): CustomerRequirement {
+  if (requestedId) {
+    const byIdOrNo = requirements.find(
+      (r) => r.id === requestedId || r.quotationNo === requestedId
+    );
+    if (byIdOrNo) return byIdOrNo;
+  }
+  return (
+    requirements.find((r) => r.id === activeRequirementId) ?? requirements[0]
+  );
+}
+
 export default function CustomerQuotePage() {
   const [rateCard, setRateCard] = useState<MaterialGroup[]>(INITIAL_RATE_CARD);
   const [formula, setFormula] = useState<FormulaConfig>(INITIAL_FORMULA_CONFIG);
+  const [quoteId, setQuoteId] = useState<string>(INITIAL_REQUIREMENT.id);
   const [versions, setVersions] = useState<QuoteVersion[]>(() => [
     buildBaseVersion(INITIAL_REQUIREMENT),
   ]);
@@ -57,20 +77,47 @@ export default function CustomerQuotePage() {
     string | null
   >(null);
 
+  const syncFromStorage = useCallback(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedId = params.get("id");
+    const seller = loadSellerState();
+    const targetReq = resolveTargetRequirement(
+      seller.requirements,
+      seller.activeRequirementId,
+      requestedId
+    );
+    setRateCard(seller.rateCard);
+    setFormula(seller.formula);
+    setQuoteId(targetReq.id);
+    const loaded = loadVersionsForQuote(targetReq);
+    setVersions(loaded);
+    setActiveVersionId((prev) =>
+      loaded.some((v) => v.id === prev) ? prev : loaded[0].id
+    );
+  }, []);
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const seller = loadSellerState();
-      setRateCard(seller.rateCard);
-      setFormula(seller.formula);
-      const loaded = loadCustomerVersions(seller.requirement);
-      setVersions(loaded);
+      syncFromStorage();
     }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
+    const handleStorage = (e: StorageEvent) => {
+      if (
+        e.key === STORAGE_KEYS.SELLER_STATE ||
+        e.key === STORAGE_KEYS.VERSIONS_BY_QUOTE
+      ) {
+        syncFromStorage();
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [syncFromStorage]);
 
   const persistVersions = (next: QuoteVersion[]) => {
     setVersions(next);
-    saveCustomerVersions(next);
+    saveVersionsForQuote(quoteId, next);
   };
 
   const baseVersion = versions[0];
@@ -95,6 +142,7 @@ export default function CustomerQuotePage() {
     const clonedReq: CustomerRequirement = JSON.parse(JSON.stringify(req));
     const newVersion: QuoteVersion = {
       id: `v-${Date.now()}`,
+      quoteId,
       label: `v${nextNum} — Custom Option`,
       isBase: false,
       createdAt: new Date().toISOString().slice(0, 10),
@@ -113,6 +161,12 @@ export default function CustomerQuotePage() {
     if (activeVersionId === id) {
       setActiveVersionId(baseVersion.id);
     }
+  };
+
+  const handleConfirmVersion = (versionId: string, label: string) => {
+    const updated = confirmVersionForQuote(quoteId, versions, versionId);
+    setVersions(updated);
+    setSubmittedVersionLabel(label);
   };
 
   const updateActiveVersion = (
@@ -198,6 +252,8 @@ export default function CustomerQuotePage() {
     }));
   };
 
+  const confirmedVersion = versions.find((v) => v.isConfirmed);
+
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#18181B]">
       {/* Version Switcher Top Bar */}
@@ -210,6 +266,10 @@ export default function CustomerQuotePage() {
             >
               ← Seller Studio
             </Link>
+
+            <span className="text-[11px] font-mono px-2 py-1 rounded bg-[#FAF8F5] border border-[#E7E2D8] text-[#64605A]">
+              {req.quotationNo}
+            </span>
 
             {versions.map((ver) => {
               const isActive = ver.id === activeVersion.id;
@@ -241,6 +301,11 @@ export default function CustomerQuotePage() {
                     <span className="font-mono tabular-nums text-[#9A722A]">
                       {formatINR(verTotal)}
                     </span>
+                    {ver.isConfirmed && (
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                        ✓ Confirmed
+                      </span>
+                    )}
                   </button>
                   {!ver.isBase && (
                     <button
@@ -278,19 +343,24 @@ export default function CustomerQuotePage() {
 
       {/* Main Content */}
       <main className="max-w-[1600px] mx-auto px-4 sm:px-6 py-6">
-        {submittedVersionLabel && (
+        {(submittedVersionLabel || confirmedVersion) && (
           <div className="no-print mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 flex items-center justify-between max-w-5xl mx-auto">
             <span>
-              <strong>{submittedVersionLabel}</strong> has been confirmed as
-              your preferred selection for NVision ({req.quotationNo}).
+              <strong>
+                {submittedVersionLabel ?? confirmedVersion?.label}
+              </strong>{" "}
+              is confirmed as your preferred selection for NVision (
+              {req.quotationNo}) and is visible on the Seller Studio side.
             </span>
-            <button
-              type="button"
-              onClick={() => setSubmittedVersionLabel(null)}
-              className="text-emerald-700 hover:underline cursor-pointer"
-            >
-              Dismiss
-            </button>
+            {submittedVersionLabel && (
+              <button
+                type="button"
+                onClick={() => setSubmittedVersionLabel(null)}
+                className="text-emerald-700 hover:underline cursor-pointer"
+              >
+                Dismiss
+              </button>
+            )}
           </div>
         )}
 
@@ -304,23 +374,41 @@ export default function CustomerQuotePage() {
                 </h2>
                 <p className="text-xs text-[#64605A]">
                   Want to try different Gold KT, weight, or diamonds? Create a
-                  new version to customize side-by-side.
+                  new version to customize side-by-side — your versions sync to
+                  the seller automatically.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleCreateVersion}
-                className="shrink-0 rounded-lg bg-[#9A722A] px-4 py-2 text-xs font-medium text-white hover:bg-[#825F21] transition-colors cursor-pointer"
-              >
-                + Create New Version →
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleConfirmVersion(activeVersion.id, activeVersion.label)
+                  }
+                  className="rounded-lg border border-[#D8D1C5] bg-white px-3.5 py-2 text-xs font-medium text-[#18181B] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+                >
+                  {activeVersion.isConfirmed
+                    ? "✓ Confirmed (v1)"
+                    : "Confirm v1"}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCreateVersion}
+                  className="rounded-lg bg-[#9A722A] px-4 py-2 text-xs font-medium text-white hover:bg-[#825F21] transition-colors cursor-pointer"
+                >
+                  + Create New Version →
+                </button>
+              </div>
             </div>
 
             <QuotationDocument
               requirement={req}
               rateCard={rateCard}
               formula={formula}
-              versionBadge={activeVersion.label}
+              versionBadge={
+                activeVersion.isConfirmed
+                  ? `${activeVersion.label} · Confirmed`
+                  : activeVersion.label
+              }
             />
           </div>
         ) : (
@@ -370,10 +458,21 @@ export default function CustomerQuotePage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setSubmittedVersionLabel(activeVersion.label)}
-                    className="rounded-lg bg-[#9A722A] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#825F21] transition-colors cursor-pointer"
+                    onClick={() =>
+                      handleConfirmVersion(
+                        activeVersion.id,
+                        activeVersion.label
+                      )
+                    }
+                    className={`rounded-lg px-3.5 py-2 text-xs font-medium text-white transition-colors cursor-pointer ${
+                      activeVersion.isConfirmed
+                        ? "bg-emerald-700 hover:bg-emerald-800"
+                        : "bg-[#9A722A] hover:bg-[#825F21]"
+                    }`}
                   >
-                    Confirm Version
+                    {activeVersion.isConfirmed
+                      ? "✓ Version Confirmed"
+                      : "Confirm Version"}
                   </button>
                 </div>
               </div>
@@ -632,15 +731,47 @@ export default function CustomerQuotePage() {
                   </table>
                 </div>
               </section>
+              {/* 3. Product & Reference Photos */}
+              <section className="bg-white border border-[#E7E2D8] rounded-xl p-5 shadow-xs">
+                <div className="pb-3 mb-4 border-b border-[#F0ECE3]">
+                  <h2 className="text-sm font-semibold text-[#18181B]">
+                    3. Product &amp; Reference Photos
+                  </h2>
+                  <p className="text-xs text-[#64605A]">
+                    Upload inspiration or custom design photos for this version
+                  </p>
+                </div>
+                <ProductPhotoUploader
+                  productImage={req.productImage}
+                  referenceImages={req.referenceImages}
+                  productName={req.productName}
+                  compact
+                  onChange={(nextImage, nextRefs) =>
+                    updateActiveVersion((v) => ({
+                      ...v,
+                      requirement: {
+                        ...v.requirement,
+                        productImage: nextImage,
+                        referenceImages: nextRefs,
+                      },
+                    }))
+                  }
+                />
+              </section>
             </div>
 
             {/* Right Half (50%): Live NVision Quotation Sheet */}
             <div className="lg:sticky lg:top-20 min-w-0">
               <QuotationDocument
                 requirement={req}
+                baseRequirement={baseVersion.requirement}
                 rateCard={rateCard}
                 formula={formula}
-                versionBadge={activeVersion.label}
+                versionBadge={
+                  activeVersion.isConfirmed
+                    ? `${activeVersion.label} · Confirmed`
+                    : activeVersion.label
+                }
               />
             </div>
           </div>
