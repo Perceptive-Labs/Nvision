@@ -292,10 +292,10 @@ function RequirementDetailContent() {
           type="button"
           onClick={handleSaveRequirement}
           disabled={!isDirty && !isNew}
-          className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+          className={`rounded-sm px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
             isDirty || isNew
-              ? "bg-[#9A722A] text-white hover:bg-[#825F21]"
-              : "bg-[#EFEAE0] text-[#8C867D] cursor-default"
+              ? "bg-nv-accent text-nv-accent-ink hover:bg-nv-accent-hover"
+              : "bg-nv-surface-pill text-nv-ink-4 cursor-default"
           }`}
         >
           {justSaved && !isDirty ? "✓ Saved" : "Save Requirement"}

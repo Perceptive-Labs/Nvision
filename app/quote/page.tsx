@@ -287,66 +287,85 @@ export default function CustomerQuotePage() {
   const confirmedVersion = versions.find((v) => v.isConfirmed);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#18181B]">
-      {/* Version Switcher Top Bar */}
-      <header className="no-print bg-white border-b border-[#E7E2D8] sticky top-0 z-30">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+    <div className="min-h-screen bg-nv-bg text-nv-ink">
+      {/* Bespoke Client Consultation Header */}
+      <header className="no-print bg-nv-surface/95 backdrop-blur-xs border-b border-nv-border sticky top-0 z-30">
+        <div className="w-full px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/"
-              className="rounded-lg border border-[#D8D1C5] bg-white px-2.5 py-1.5 text-xs font-medium text-[#4A4742] hover:bg-[#FAF8F5] transition-colors mr-1"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-nv-ink-3 hover:text-nv-ink transition-colors mr-1"
             >
-              ← Seller Studio
+              <svg
+                className="w-3.5 h-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              Atelier
             </Link>
 
-            <span className="text-[11px] font-mono px-2 py-1 rounded bg-[#FAF8F5] border border-[#E7E2D8] text-[#64605A]">
+            <span className="font-editorial text-xl font-semibold text-nv-ink leading-none">
+              NVision
+            </span>
+
+            <span className="text-[11px] font-mono text-nv-accent font-semibold">
               {req.quotationNo}
             </span>
+
+            <span className="text-nv-border-input hidden sm:inline">|</span>
 
             {versions.map((ver) => {
               const isActive = ver.id === activeVersion.id;
               const verTotal = calculateQuotationTotals(
                 ver.requirement,
-                formula
+                formula,
+                rateCard
               ).estimatedInvoiceAmount;
 
               return (
                 <div
                   key={ver.id}
-                  className={`inline-flex items-center rounded-lg border text-xs transition-colors ${
+                  className={`inline-flex items-center rounded-md border text-xs transition-colors ${
                     isActive
-                      ? "bg-[#FDF9F0] border-[#9A722A] text-[#18181B]"
-                      : "bg-[#FAF8F5] border-[#E7E2D8] text-[#4A4742] hover:bg-white"
+                      ? "bg-nv-tint border-nv-accent text-nv-ink"
+                      : "bg-nv-surface-alt border-nv-border text-nv-ink-2 hover:bg-nv-surface"
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => setActiveVersionId(ver.id)}
-                    className="px-3 py-1.5 flex items-center gap-2 cursor-pointer"
+                    className="px-2.5 py-1.5 flex items-center gap-2 cursor-pointer"
                   >
-                    {ver.isBase && (
-                      <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[#18181B] text-[#E6C78B]">
-                        Base
-                      </span>
-                    )}
-                    <span className="font-semibold">{ver.label}</span>
-                    <span className="font-mono tabular-nums text-[#9A722A]">
+                    <span className="font-medium">{ver.label}</span>
+                    <span className="font-mono tabular-nums text-nv-accent">
                       {formatINR(verTotal)}
                     </span>
                     {ver.isConfirmed && (
-                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                        ✓ Confirmed
-                      </span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" title="Confirmed" />
                     )}
                   </button>
                   {!ver.isBase && (
                     <button
                       type="button"
                       onClick={() => handleDeleteVersion(ver.id)}
-                      title="Delete version"
-                      className="pr-2.5 pl-1 py-1.5 text-[#8C867D] hover:text-red-600 cursor-pointer"
+                      title="Delete option"
+                      aria-label="Delete option"
+                      className="pr-2 pl-1 py-1.5 text-nv-ink-4 hover:text-red-600 cursor-pointer"
                     >
-                      ✕
+                      <svg
+                        className="w-3 h-3"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
                     </button>
                   )}
                 </div>
@@ -354,29 +373,29 @@ export default function CustomerQuotePage() {
             })}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleCreateVersion}
-              className="rounded-lg bg-[#18181B] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#27272A] transition-colors cursor-pointer"
+              className="rounded-md bg-nv-dark px-3.5 py-1.5 text-xs font-medium text-nv-dark-ink hover:bg-nv-dark-hover transition-colors cursor-pointer"
             >
-              + Create New Version
+              + New Option
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="rounded-lg bg-[#9A722A] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#825F21] transition-colors cursor-pointer"
+              className="rounded-md bg-nv-accent px-3.5 py-1.5 text-xs font-semibold text-nv-accent-ink hover:bg-nv-accent-hover transition-colors cursor-pointer"
             >
-              Print / Save PDF
+              Print / PDF
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-[1600px] mx-auto px-4 sm:px-6 py-6">
+      <main className="w-full px-4 sm:px-8 py-6">
         {(submittedVersionLabel || confirmedVersion) && (
-          <div className="no-print mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 flex items-center justify-between max-w-5xl mx-auto">
+          <div className="no-print mb-5 rounded-sm border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 flex items-center justify-between w-full">
             <span>
               <strong>
                 {submittedVersionLabel ?? confirmedVersion?.label}
@@ -398,16 +417,14 @@ export default function CustomerQuotePage() {
 
         {activeVersion.isBase ? (
           /* Base Version (v1): Full-Width Exact NVision Quotation Sheet */
-          <div className="max-w-5xl mx-auto space-y-4">
-            <div className="no-print bg-[#FDF9F0] border border-[#E6D5B3] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="w-full space-y-4">
+            <div className="no-print bg-nv-tint border border-nv-border-tint rounded-lg px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold text-[#18181B]">
-                  Seller Original Quotation (v1)
+                <h2 className="font-editorial text-lg font-semibold text-nv-ink">
+                  Original Atelier Estimate (v1)
                 </h2>
-                <p className="text-xs text-[#64605A]">
-                  Want to try different Gold KT, weight, or diamonds? Create a
-                  new version to customize side-by-side — your versions sync to
-                  the seller automatically.
+                <p className="text-xs text-nv-ink-3">
+                  Explore alternative gold purity, weight, or stone options by creating a custom option — your changes sync live with our desk.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -416,18 +433,18 @@ export default function CustomerQuotePage() {
                   onClick={() =>
                     handleConfirmVersion(activeVersion.id, activeVersion.label)
                   }
-                  className="rounded-lg border border-[#D8D1C5] bg-white px-3.5 py-2 text-xs font-medium text-[#18181B] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+                  className="rounded-md border border-nv-border-input bg-nv-surface px-3.5 py-2 text-xs font-medium text-nv-ink hover:bg-nv-surface-alt transition-colors cursor-pointer"
                 >
                   {activeVersion.isConfirmed
-                    ? "✓ Confirmed (v1)"
+                    ? "Confirmed (v1)"
                     : "Confirm v1"}
                 </button>
                 <button
                   type="button"
                   onClick={handleCreateVersion}
-                  className="rounded-lg bg-[#9A722A] px-4 py-2 text-xs font-medium text-white hover:bg-[#825F21] transition-colors cursor-pointer"
+                  className="rounded-md bg-nv-accent px-4 py-2 text-xs font-semibold text-nv-accent-ink hover:bg-nv-accent-hover transition-colors cursor-pointer"
                 >
-                  + Create New Version →
+                  Create Custom Option
                 </button>
               </div>
             </div>
@@ -444,15 +461,15 @@ export default function CustomerQuotePage() {
             />
           </div>
         ) : (
-          /* Custom Version (v2+): 50% / 50% Split Screen */
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            {/* Left Half (50%): Material & Stone Customizer */}
-            <div className="no-print space-y-5 min-w-0">
-              {/* Version Header + Delta + Confirm */}
-              <div className="bg-white border border-[#E7E2D8] rounded-xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          /* Custom Option (v2+): Unified Left Customizer Sheet + Right Appraisal Sheet */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Customizer (5 cols) */}
+            <div className="no-print lg:col-span-5 bg-nv-surface border border-nv-border divide-y divide-nv-border min-w-0">
+              {/* Option Header + Delta + Confirm */}
+              <div className="p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 bg-nv-surface-alt/50">
                 <div className="flex-1">
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#8C867D] mb-1">
-                    Custom Version Name
+                  <label className="block text-[10px] font-semibold uppercase tracking-[0.1em] text-nv-ink-4 mb-1.5">
+                    Option Name
                   </label>
                   <input
                     type="text"
@@ -463,26 +480,26 @@ export default function CustomerQuotePage() {
                         label: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-[#D8D1C5] px-3 py-1.5 text-sm font-semibold focus:outline-none focus:border-[#9A722A]"
+                    className="w-full rounded-sm border border-nv-border-input bg-nv-surface px-2.5 py-1.5 text-sm font-semibold focus:outline-none focus:border-nv-accent"
                   />
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0">
                   <div className="text-right">
-                    <span className="block text-[10px] uppercase tracking-wider text-[#8C867D]">
-                      vs. Seller Base
+                    <span className="block text-[10px] uppercase tracking-[0.08em] text-nv-ink-4">
+                      vs. v1
                     </span>
                     <span
                       className={`font-mono text-xs font-semibold tabular-nums ${
                         deltaVsBase < 0
                           ? "text-emerald-700"
                           : deltaVsBase > 0
-                          ? "text-[#9A722A]"
-                          : "text-[#64605A]"
+                          ? "text-nv-accent"
+                          : "text-nv-ink-3"
                       }`}
                     >
                       {deltaVsBase === 0
-                        ? "Same price"
+                        ? "No change"
                         : `${deltaVsBase > 0 ? "+" : ""}${formatINR(
                             deltaVsBase
                           )}`}
@@ -496,44 +513,37 @@ export default function CustomerQuotePage() {
                         activeVersion.label
                       )
                     }
-                    className={`rounded-lg px-3.5 py-2 text-xs font-medium text-white transition-colors cursor-pointer ${
+                    className={`rounded-sm px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                       activeVersion.isConfirmed
-                        ? "bg-emerald-700 hover:bg-emerald-800"
-                        : "bg-[#9A722A] hover:bg-[#825F21]"
+                        ? "bg-emerald-700 text-white hover:bg-emerald-800"
+                        : "bg-nv-accent text-nv-accent-ink hover:bg-nv-accent-hover"
                     }`}
                   >
-                    {activeVersion.isConfirmed
-                      ? "✓ Version Confirmed"
-                      : "Confirm Version"}
+                    {activeVersion.isConfirmed ? "Confirmed" : "Confirm Option"}
                   </button>
                 </div>
               </div>
 
-              {/* 1. Material Customization */}
-              <section className="bg-white border border-[#E7E2D8] rounded-xl p-5 shadow-xs">
-                <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#F0ECE3]">
-                  <div>
-                    <h2 className="text-sm font-semibold text-[#18181B]">
-                      1. Edit Material &amp; Metal
-                    </h2>
-                    <p className="text-xs text-[#64605A]">
-                      Switch Gold KT, color, or gross weight
-                    </p>
-                  </div>
-                  <span className="font-mono text-sm font-semibold text-[#18181B]">
+              {/* Material & Piece Options */}
+              <section className="p-5">
+                <div className="flex items-baseline justify-between mb-4">
+                  <h2 className="font-editorial text-xl font-semibold text-nv-ink">
+                    Metal &amp; Sizing
+                  </h2>
+                  <span className="font-mono text-xs font-semibold text-nv-ink">
                     {formatINR(totals.totalGoldAndLabour)}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div>
-                    <label className="block text-xs font-medium text-[#4A4742] mb-1">
-                      Gold KT
+                    <label className="block text-[11px] uppercase tracking-[0.06em] font-medium text-nv-ink-3 mb-1.5">
+                      Gold Purity
                     </label>
                     <select
                       value={req.goldCategoryId}
                       onChange={(e) => handleSelectGoldCategory(e.target.value)}
-                      className="w-full rounded-lg border border-[#D8D1C5] bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#9A722A]"
+                      className="w-full rounded-sm border border-nv-border-input bg-nv-surface px-2.5 py-1.5 text-sm focus:outline-none focus:border-nv-accent"
                     >
                       {goldCategories.map((cat) => (
                         <option key={cat.id} value={cat.id}>
@@ -544,8 +554,8 @@ export default function CustomerQuotePage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-[#4A4742] mb-1">
-                      Gold Color
+                    <label className="block text-[11px] uppercase tracking-[0.06em] font-medium text-nv-ink-3 mb-1.5">
+                      Gold Tone
                     </label>
                     <select
                       value={req.goldColor}
@@ -558,7 +568,7 @@ export default function CustomerQuotePage() {
                           },
                         }))
                       }
-                      className="w-full rounded-lg border border-[#D8D1C5] bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#9A722A]"
+                      className="w-full rounded-sm border border-nv-border-input bg-nv-surface px-2.5 py-1.5 text-sm focus:outline-none focus:border-nv-accent"
                     >
                       <option value="Yellow Gold">Yellow Gold</option>
                       <option value="Rose Gold">Rose Gold</option>
@@ -568,8 +578,8 @@ export default function CustomerQuotePage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-[#4A4742] mb-1">
-                      Gross Weight (g)
+                    <label className="block text-[11px] uppercase tracking-[0.06em] font-medium text-nv-ink-3 mb-1.5">
+                      Gross Wt (g)
                     </label>
                     <input
                       type="number"
@@ -585,78 +595,74 @@ export default function CustomerQuotePage() {
                           },
                         }))
                       }
-                      className="w-full rounded-lg border border-[#D8D1C5] bg-white px-2.5 py-1.5 text-sm font-mono tabular-nums focus:outline-none focus:border-[#9A722A]"
+                      className="w-full rounded-sm border border-nv-border-input bg-nv-surface px-2.5 py-1.5 text-sm font-mono tabular-nums focus:outline-none focus:border-nv-accent"
                     />
                   </div>
                 </div>
-                    <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      <div>
-                        <label className="block text-xs font-medium text-[#4A4742] mb-1">
-                          Product Size
-                        </label>
-                        <input
-                          type="text"
-                          value={req.productSize}
-                          onChange={(e) =>
-                            updateActiveVersion((v) => ({
-                              ...v,
-                              requirement: {
-                                ...v.requirement,
-                                productSize: e.target.value,
-                              },
-                            }))
-                          }
-                          className="w-full rounded-lg border border-[#D8D1C5] bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#9A722A]"
-                        />
-                      </div>
 
-                      <div>
-                        <label className="block text-xs font-medium text-[#4A4742] mb-1">
-                          Client Remark
-                        </label>
-                        <input
-                          type="text"
-                          value={req.clientRemark}
-                          onChange={(e) =>
-                            updateActiveVersion((v) => ({
-                              ...v,
-                              requirement: {
-                                ...v.requirement,
-                                clientRemark: e.target.value,
-                              },
-                            }))
-                          }
-                          placeholder="Any finish, sizing, or stone preference..."
-                          className="w-full rounded-lg border border-[#D8D1C5] bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#9A722A]"
-                        />
-                      </div>
-                    </div>
-                  </section>
-
-              {/* 2. Diamond, Solitaire & Gemstone Items */}
-              <section className="bg-white border border-[#E7E2D8] rounded-xl p-5 shadow-xs">
-                <div className="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-[#F0ECE3]">
+                <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <h2 className="text-sm font-semibold text-[#18181B]">
-                      2. Edit Diamond, Solitaire &amp; Gemstone Items
-                    </h2>
-                    <p className="text-xs text-[#64605A]">
-                      Changes update the live quotation sheet on the right
-                    </p>
+                    <label className="block text-[11px] uppercase tracking-[0.06em] font-medium text-nv-ink-3 mb-1.5">
+                      Product Size
+                    </label>
+                    <input
+                      type="text"
+                      value={req.productSize}
+                      onChange={(e) =>
+                        updateActiveVersion((v) => ({
+                          ...v,
+                          requirement: {
+                            ...v.requirement,
+                            productSize: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full rounded-sm border border-nv-border-input bg-nv-surface px-2.5 py-1.5 text-sm focus:outline-none focus:border-nv-accent"
+                    />
                   </div>
+
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.06em] font-medium text-nv-ink-3 mb-1.5">
+                      Client Note
+                    </label>
+                    <input
+                      type="text"
+                      value={req.clientRemark}
+                      onChange={(e) =>
+                        updateActiveVersion((v) => ({
+                          ...v,
+                          requirement: {
+                            ...v.requirement,
+                            clientRemark: e.target.value,
+                          },
+                        }))
+                      }
+                      placeholder="Finish, sizing, or stone preference..."
+                      className="w-full rounded-sm border border-nv-border-input bg-nv-surface px-2.5 py-1.5 text-sm focus:outline-none focus:border-nv-accent"
+                    />
+                  </div>
+                </div>
+              </section>
+
+              {/* Stones Customizer */}
+              <section className="p-5">
+                <div className="flex items-center justify-between gap-3 mb-3.5">
+                  <h2 className="font-editorial text-xl font-semibold text-nv-ink">
+                    Diamonds &amp; Gemstones
+                  </h2>
                   <button
                     type="button"
                     onClick={handleAddStone}
-                    className="rounded-lg bg-[#9A722A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#825F21] transition-colors cursor-pointer"
+                    className="rounded-sm border border-nv-accent bg-nv-tint px-2.5 py-1 text-xs font-semibold text-nv-accent-hover hover:bg-nv-tint-hover transition-colors cursor-pointer"
                   >
                     + Add Stone
                   </button>
                 </div>
 
-                <div className="overflow-x-auto border border-[#E7E2D8] rounded-lg">
-                  <table className="w-full text-left border-collapse text-xs min-w-[760px]">
+                <div className="overflow-x-auto border border-nv-border">
+                  <table className="w-full text-left border-collapse text-xs min-w-[720px]">
                     <thead>
-                      <tr className="bg-[#FAF8F5] border-b border-[#E7E2D8] text-[11px] font-semibold uppercase tracking-wider text-[#64605A]">
+                      <tr className="bg-nv-surface-alt border-b border-nv-border text-[10px] font-semibold uppercase tracking-[0.08em] text-nv-ink-4">
                         <th className="py-2 px-2">Category</th>
                         <th className="py-2 px-1.5">Shape</th>
                         <th className="py-2 px-1.5">Col</th>
@@ -665,12 +671,12 @@ export default function CustomerQuotePage() {
                         <th className="py-2 px-1.5">Pcs</th>
                         <th className="py-2 px-1.5">Wt/Pcs</th>
                         <th className="py-2 px-1.5">Unit</th>
-                        <th className="py-2 px-2 text-right">Total Wt</th>
+                        <th className="py-2 px-2 text-right">Wt</th>
                         <th className="py-2 px-2 text-right">Amount</th>
                         <th className="py-2 px-1.5"></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F0ECE3]">
+                    <tbody className="divide-y divide-nv-divider">
                       {req.stones.map((row) => (
                         <tr key={row.id}>
                           <td className="py-2 px-2">
@@ -683,7 +689,7 @@ export default function CustomerQuotePage() {
                                   e.target.value as StoneGroupType
                                 )
                               }
-                              className="w-28 rounded border border-[#D8D1C5] bg-white px-1.5 py-1 text-xs"
+                              className="w-26 rounded-sm border border-nv-border-input bg-nv-surface px-1 py-1 text-xs"
                             >
                               {STONE_GROUPS.map((g) => (
                                 <option key={g} value={g}>
@@ -692,7 +698,7 @@ export default function CustomerQuotePage() {
                               ))}
                             </select>
                           </td>
-                          <td className="py-2 px-1.5">
+                          <td className="py-2 px-1">
                             <input
                               type="text"
                               value={row.shape}
@@ -703,10 +709,10 @@ export default function CustomerQuotePage() {
                                   e.target.value
                                 )
                               }
-                              className="w-16 rounded border border-[#D8D1C5] px-1.5 py-1 text-xs"
+                              className="w-15 rounded-sm border border-nv-border-input px-1.5 py-1 text-xs"
                             />
                           </td>
-                          <td className="py-2 px-1.5">
+                          <td className="py-2 px-1">
                             <input
                               type="text"
                               value={row.colour}
@@ -717,10 +723,10 @@ export default function CustomerQuotePage() {
                                   e.target.value
                                 )
                               }
-                              className="w-14 rounded border border-[#D8D1C5] px-1.5 py-1 text-xs"
+                              className="w-12 rounded-sm border border-nv-border-input px-1.5 py-1 text-xs"
                             />
                           </td>
-                          <td className="py-2 px-1.5">
+                          <td className="py-2 px-1">
                             <input
                               type="text"
                               value={row.clarity}
@@ -731,10 +737,10 @@ export default function CustomerQuotePage() {
                                   e.target.value
                                 )
                               }
-                              className="w-14 rounded border border-[#D8D1C5] px-1.5 py-1 text-xs"
+                              className="w-12 rounded-sm border border-nv-border-input px-1.5 py-1 text-xs"
                             />
                           </td>
-                          <td className="py-2 px-1.5">
+                          <td className="py-2 px-1">
                             <input
                               type="text"
                               value={row.cutting}
@@ -745,10 +751,10 @@ export default function CustomerQuotePage() {
                                   e.target.value
                                 )
                               }
-                              className="w-20 rounded border border-[#D8D1C5] px-1.5 py-1 text-xs"
+                              className="w-18 rounded-sm border border-nv-border-input px-1.5 py-1 text-xs"
                             />
                           </td>
-                          <td className="py-2 px-1.5">
+                          <td className="py-2 px-1">
                             <input
                               type="number"
                               min="0"
@@ -760,10 +766,10 @@ export default function CustomerQuotePage() {
                                   parseInt(e.target.value, 10) || 0
                                 )
                               }
-                              className="w-12 rounded border border-[#D8D1C5] px-1.5 py-1 text-right text-xs font-mono"
+                              className="w-11 rounded-sm border border-nv-border-input px-1 py-1 text-right text-xs font-mono"
                             />
                           </td>
-                          <td className="py-2 px-1.5">
+                          <td className="py-2 px-1">
                             <input
                               type="number"
                               min="0"
@@ -776,10 +782,10 @@ export default function CustomerQuotePage() {
                                   parseFloat(e.target.value) || 0
                                 )
                               }
-                              className="w-14 rounded border border-[#D8D1C5] px-1.5 py-1 text-right text-xs font-mono"
+                              className="w-14 rounded-sm border border-nv-border-input px-1 py-1 text-right text-xs font-mono"
                             />
                           </td>
-                          <td className="py-2 px-1.5">
+                          <td className="py-2 px-1">
                             <select
                               value={row.unit}
                               onChange={(e) =>
@@ -789,7 +795,7 @@ export default function CustomerQuotePage() {
                                   e.target.value as UnitType
                                 )
                               }
-                              className="rounded border border-[#D8D1C5] bg-white px-1 py-1 text-xs"
+                              className="rounded-sm border border-nv-border-input bg-nv-surface px-1 py-1 text-xs"
                             >
                               {UNITS.map((u) => (
                                 <option key={u} value={u}>
@@ -798,7 +804,7 @@ export default function CustomerQuotePage() {
                               ))}
                             </select>
                           </td>
-                          <td className="py-2 px-2 text-right font-mono tabular-nums text-[#4A4742]">
+                          <td className="py-2 px-2 text-right font-mono tabular-nums text-nv-ink-2">
                             {formatNumber(calcStoneTotalWeight(row), 3)}
                           </td>
                           <td className="py-2 px-2 text-right font-mono font-semibold tabular-nums">
@@ -808,10 +814,20 @@ export default function CustomerQuotePage() {
                             <button
                               type="button"
                               onClick={() => handleRemoveStone(row.id)}
-                              className="text-[#A1A1AA] hover:text-red-600 cursor-pointer"
+                              className="text-nv-ink-muted hover:text-red-600 cursor-pointer"
                               title="Remove stone"
+                              aria-label="Remove stone"
                             >
-                              ✕
+                              <svg
+                                className="w-3.5 h-3.5"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                              >
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                              </svg>
                             </button>
                           </td>
                         </tr>
@@ -820,16 +836,9 @@ export default function CustomerQuotePage() {
                   </table>
                 </div>
               </section>
-              {/* 3. Product & Reference Photos */}
-              <section className="bg-white border border-[#E7E2D8] rounded-xl p-5 shadow-xs">
-                <div className="pb-3 mb-4 border-b border-[#F0ECE3]">
-                  <h2 className="text-sm font-semibold text-[#18181B]">
-                    3. Product &amp; Reference Photos
-                  </h2>
-                  <p className="text-xs text-[#64605A]">
-                    Upload inspiration or custom design photos for this version
-                  </p>
-                </div>
+
+              {/* Photos */}
+              <section className="p-5">
                 <ProductPhotoUploader
                   productImage={req.productImage}
                   referenceImages={req.referenceImages}
@@ -849,8 +858,8 @@ export default function CustomerQuotePage() {
               </section>
             </div>
 
-            {/* Right Half (50%): Live NVision Quotation Sheet */}
-            <div className="lg:sticky lg:top-20 min-w-0">
+            {/* Right Sheet (7 cols): Live NVision Appraisal Sheet */}
+            <div className="lg:col-span-7 lg:sticky lg:top-20 min-w-0">
               <QuotationDocument
                 requirement={req}
                 baseRequirement={baseVersion.requirement}

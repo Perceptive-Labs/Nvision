@@ -45,7 +45,10 @@ export function ProductPhotoUploader({
         onChange(first, rest);
       } else {
         const nextRefs = [...referenceImages, ...compressed];
-        onChange(productImage || nextRefs[0], productImage ? nextRefs : nextRefs.slice(1));
+        onChange(
+          productImage || nextRefs[0],
+          productImage ? nextRefs : nextRefs.slice(1)
+        );
       }
     } finally {
       setIsProcessing(false);
@@ -69,87 +72,104 @@ export function ProductPhotoUploader({
   };
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3 w-full">
-      {/* Main Product Photo */}
-      <div
-        className={`w-full aspect-square ${
-          compact ? "max-w-[120px]" : "max-w-[180px]"
-        } rounded-lg overflow-hidden bg-white border border-[#E7E2D8] flex items-center justify-center relative group`}
-      >
-        {productImage ? (
-          <>
-            <Image
-              src={productImage}
-              alt={productName || "Jewellery product"}
-              fill
-              unoptimized
-              className="object-cover"
-            />
+    <div className="w-full space-y-2.5">
+      <div className="flex items-start gap-3">
+        <div
+          className={`${
+            compact ? "w-20 h-20" : "w-24 h-24"
+          } shrink-0 overflow-hidden bg-nv-surface-alt border border-nv-border flex items-center justify-center relative group`}
+        >
+          {productImage ? (
+            <>
+              <Image
+                src={productImage}
+                alt={productName || "Jewellery product"}
+                fill
+                unoptimized
+                className="object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => handleRemovePhoto(productImage)}
+                title="Remove photo"
+                aria-label="Remove photo"
+                className="opacity-0 group-hover:opacity-100 transition-opacity absolute top-1 right-1 w-5 h-5 bg-black/70 text-white text-[10px] flex items-center justify-center hover:bg-red-600 cursor-pointer"
+              >
+                <svg
+                  className="w-3 h-3"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </>
+          ) : (
             <button
               type="button"
-              onClick={() => handleRemovePhoto(productImage)}
-              title="Remove photo"
-              className="opacity-0 group-hover:opacity-100 transition-opacity absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 text-white text-xs flex items-center justify-center hover:bg-red-600 cursor-pointer"
+              onClick={() => inputRef.current?.click()}
+              className="flex flex-col items-center justify-center gap-1 text-nv-ink-4 hover:text-nv-accent p-2 text-center cursor-pointer"
             >
-              ✕
+              <svg
+                className="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="1" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span className="text-[10px]">No photo</span>
             </button>
-          </>
-        ) : (
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="text-[10px] uppercase tracking-[0.1em] text-nv-ink-4 font-semibold">
+            Piece Photographs
+          </div>
+          <p className="text-[11px] text-nv-ink-3 leading-snug">
+            {allPhotos.length > 0
+              ? `${allPhotos.length} ${
+                  allPhotos.length === 1 ? "photo" : "photos"
+                } attached`
+              : "Add product or reference photos"}
+          </p>
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleFilesSelected}
+            className="hidden"
+          />
           <button
             type="button"
+            disabled={isProcessing}
             onClick={() => inputRef.current?.click()}
-            className="flex flex-col items-center justify-center gap-1 text-[#8C867D] hover:text-[#9A722A] p-3 text-center cursor-pointer"
+            className="rounded-sm border border-nv-border-input bg-nv-surface px-2.5 py-1 text-[11px] font-medium text-nv-ink hover:border-nv-accent hover:text-nv-accent transition-colors cursor-pointer disabled:opacity-50"
           >
-            <svg
-              className="w-6 h-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-            <span className="text-[11px] font-medium">No photo</span>
+            {isProcessing ? "Uploading..." : "+ Upload Photo(s)"}
           </button>
-        )}
+        </div>
       </div>
 
-      {/* Upload Button */}
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        onChange={handleFilesSelected}
-        className="hidden"
-      />
-      <button
-        type="button"
-        disabled={isProcessing}
-        onClick={() => inputRef.current?.click()}
-        className="mt-2.5 w-full max-w-[180px] rounded-lg border border-[#D8D1C5] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#18181B] hover:border-[#9A722A] hover:text-[#9A722A] transition-colors cursor-pointer disabled:opacity-50"
-      >
-        {isProcessing
-          ? "Processing..."
-          : allPhotos.length > 0
-          ? "+ Upload Photo(s)"
-          : "Upload Photo(s)"}
-      </button>
-
-      {/* Multi-Photo Thumbnail Strip */}
       {allPhotos.length > 1 && (
-        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 w-full">
+        <div className="flex flex-wrap items-center gap-1.5 pt-1">
           {allPhotos.map((photo, idx) => {
             const isPrimary = idx === 0;
             return (
               <div
                 key={`${photo.slice(0, 32)}-${idx}`}
-                className={`relative w-10 h-10 rounded-md overflow-hidden border group ${
+                className={`relative w-10 h-10 overflow-hidden border group ${
                   isPrimary
-                    ? "border-[#9A722A] ring-1 ring-[#9A722A]"
-                    : "border-[#D8D1C5] hover:border-[#9A722A]"
+                    ? "border-nv-accent ring-1 ring-nv-accent"
+                    : "border-nv-border hover:border-nv-accent"
                 }`}
               >
                 <button
@@ -170,20 +190,24 @@ export function ProductPhotoUploader({
                   type="button"
                   onClick={() => handleRemovePhoto(photo)}
                   title="Remove photo"
-                  className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-black/75 text-white text-[9px] flex items-center justify-center hover:bg-red-600 cursor-pointer"
+                  aria-label="Remove photo"
+                  className="opacity-0 group-hover:opacity-100 transition-opacity absolute top-0 right-0 w-4 h-4 bg-black/75 text-white flex items-center justify-center hover:bg-red-600 cursor-pointer"
                 >
-                  ✕
+                  <svg
+                    className="w-2.5 h-2.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
                 </button>
               </div>
             );
           })}
         </div>
-      )}
-
-      {!compact && productName && (
-        <span className="text-[11px] font-medium text-[#64605A] mt-2 text-center line-clamp-2">
-          {productName}
-        </span>
       )}
     </div>
   );

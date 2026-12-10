@@ -2,13 +2,13 @@
 
 import React, { useState } from "react";
 import { QuoteVersion } from "../types/quotation";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 
 export type ModuleId = "requirement" | "quotation" | "rate-card" | "formula";
 
 interface NavItem {
   id: ModuleId;
   label: string;
-  subtitle: string;
   group: "desk" | "masters";
   icon: React.ReactNode;
 }
@@ -16,8 +16,7 @@ interface NavItem {
 export const SELLER_NAV_ITEMS: NavItem[] = [
   {
     id: "requirement",
-    label: "Customer Requirement",
-    subtitle: "Manage multiple customer requirements & link each to its quotation",
+    label: "Requirements",
     group: "desk",
     icon: (
       <svg
@@ -25,7 +24,7 @@ export const SELLER_NAV_ITEMS: NavItem[] = [
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.8"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -38,8 +37,7 @@ export const SELLER_NAV_ITEMS: NavItem[] = [
   },
   {
     id: "quotation",
-    label: "Quotation",
-    subtitle: "Client-ready NVision estimate, customer versions & printable PDF",
+    label: "Quotations",
     group: "desk",
     icon: (
       <svg
@@ -47,7 +45,7 @@ export const SELLER_NAV_ITEMS: NavItem[] = [
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.8"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -61,7 +59,6 @@ export const SELLER_NAV_ITEMS: NavItem[] = [
   {
     id: "rate-card",
     label: "Rate Card",
-    subtitle: "Material groups, purity categories & character-value specs",
     group: "masters",
     icon: (
       <svg
@@ -69,7 +66,7 @@ export const SELLER_NAV_ITEMS: NavItem[] = [
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.8"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -81,8 +78,7 @@ export const SELLER_NAV_ITEMS: NavItem[] = [
   },
   {
     id: "formula",
-    label: "Formula",
-    subtitle: "24KT conversion, wastage, labour, stone & rounding rules",
+    label: "Pricing Rules",
     group: "masters",
     icon: (
       <svg
@@ -90,7 +86,7 @@ export const SELLER_NAV_ITEMS: NavItem[] = [
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.8"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -128,7 +124,6 @@ export function SellerShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const customVersionCount = activeVersions.filter((v) => !v.isBase).length;
-
   const currentNav =
     SELLER_NAV_ITEMS.find((item) => item.id === activeModule) ??
     SELLER_NAV_ITEMS[0];
@@ -136,70 +131,86 @@ export function SellerShell({
   const deskItems = SELLER_NAV_ITEMS.filter((i) => i.group === "desk");
   const masterItems = SELLER_NAV_ITEMS.filter((i) => i.group === "masters");
 
-  const handleNavClick = (id: ModuleId) => {
+  const handleNav = (id: ModuleId) => {
     setMobileMenuOpen(false);
     onSelectModule(id);
   };
 
   const renderSidebarContent = () => (
-    <div className="flex flex-col h-full justify-between p-4">
-      <div className="space-y-6">
-        {/* Brand */}
-        <div className="flex items-center gap-3 px-2 pt-1">
-          <div className="w-9 h-9 rounded-lg bg-[#18181B] flex items-center justify-center text-[#E6C78B] font-semibold text-sm shrink-0">
-            NV
+    <div className="flex flex-col h-full justify-between px-4 py-5">
+      <div className="space-y-8">
+        {/* Atelier Brand Mark */}
+        <button
+          type="button"
+          onClick={() => handleNav("requirement")}
+          className="flex items-center gap-2.5 px-2 text-left cursor-pointer"
+        >
+          <div className="w-7 h-7 rounded-sm border border-nv-border-tint bg-nv-tint flex items-center justify-center text-nv-accent shrink-0">
+            <svg
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M6 3h12l4 6-10 12L2 9z" />
+              <path d="M2 9h20" />
+              <path d="M12 21 8.5 9 12 3l3.5 6z" />
+            </svg>
           </div>
           <div>
-            <div className="text-base font-semibold tracking-tight text-[#18181B] leading-none">
+            <div className="font-editorial text-2xl font-semibold tracking-tight text-nv-ink leading-none">
               NVision
             </div>
-            <div className="text-[11px] text-[#64605A] mt-0.5">
-              Jewellery Studio
+            <div className="text-[10px] uppercase tracking-[0.16em] text-nv-ink-4 mt-1">
+              Atelier
             </div>
           </div>
-        </div>
+        </button>
 
         {/* Grouped Navigation */}
-        <nav aria-label="Primary modules" className="space-y-5">
+        <nav aria-label="Primary modules" className="space-y-6">
           <div>
-            <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8C867D]">
-              Quotation Desk
+            <div className="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-nv-ink-4">
+              Client Desk
             </div>
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {deskItems.map((item) => {
                 const isActive = activeModule === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => handleNavClick(item.id)}
+                    onClick={() => handleNav(item.id)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer relative ${
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-sm text-[13px] transition-colors cursor-pointer relative ${
                       isActive
-                        ? "bg-[#FDF9F0] text-[#18181B] border border-[#E6D5B3]"
-                        : "text-[#4A4742] hover:bg-[#FAF8F5] hover:text-[#18181B] border border-transparent"
+                        ? "bg-nv-tint text-nv-ink font-semibold"
+                        : "text-nv-ink-2 font-medium hover:bg-nv-surface-alt hover:text-nv-ink"
                     }`}
                   >
                     {isActive && (
-                      <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#9A722A]" />
+                      <span className="absolute left-0 top-1 bottom-1 w-[2px] bg-nv-accent" />
                     )}
                     <span className="flex items-center gap-2.5 min-w-0">
                       <span
                         className={
-                          isActive ? "text-[#9A722A]" : "text-[#8C867D]"
+                          isActive ? "text-nv-accent" : "text-nv-ink-4"
                         }
                       >
                         {item.icon}
                       </span>
                       <span className="truncate">{item.label}</span>
                     </span>
-                    {item.id === "requirement" && requirementsCount > 1 && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#EFEAE0] text-[#4A4742] shrink-0">
+                    {item.id === "requirement" && requirementsCount > 0 && (
+                      <span className="font-mono text-[11px] text-nv-ink-4 tabular-nums shrink-0">
                         {requirementsCount}
                       </span>
                     )}
                     {item.id === "quotation" && customVersionCount > 0 && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#FDF9F0] border border-[#E6D5B3] text-[#825F21] shrink-0">
+                      <span className="font-mono text-[11px] text-nv-accent shrink-0">
                         v{activeVersions.length}
                       </span>
                     )}
@@ -210,30 +221,30 @@ export function SellerShell({
           </div>
 
           <div>
-            <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8C867D]">
-              Masters &amp; Rules
+            <div className="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-nv-ink-4">
+              Rate &amp; Rules
             </div>
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {masterItems.map((item) => {
                 const isActive = activeModule === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => handleNavClick(item.id)}
+                    onClick={() => handleNav(item.id)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer relative ${
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-sm text-[13px] transition-colors cursor-pointer relative ${
                       isActive
-                        ? "bg-[#FDF9F0] text-[#18181B] border border-[#E6D5B3]"
-                        : "text-[#4A4742] hover:bg-[#FAF8F5] hover:text-[#18181B] border border-transparent"
+                        ? "bg-nv-tint text-nv-ink font-semibold"
+                        : "text-nv-ink-2 font-medium hover:bg-nv-surface-alt hover:text-nv-ink"
                     }`}
                   >
                     {isActive && (
-                      <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#9A722A]" />
+                      <span className="absolute left-0 top-1 bottom-1 w-[2px] bg-nv-accent" />
                     )}
                     <span
                       className={
-                        isActive ? "text-[#9A722A]" : "text-[#8C867D]"
+                        isActive ? "text-nv-accent" : "text-nv-ink-4"
                       }
                     >
                       {item.icon}
@@ -247,23 +258,23 @@ export function SellerShell({
         </nav>
       </div>
 
-      {/* Bottom Reset Button */}
-      <div className="pt-4 border-t border-[#F0ECE3]">
+      {/* Bottom Reset */}
+      <div className="pt-4 border-t border-nv-divider">
         <button
           type="button"
           onClick={onResetDemo}
-          className="w-full rounded-lg border border-[#D8D1C5] bg-white py-1.5 text-xs font-medium text-[#4A4742] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+          className="w-full rounded-sm border border-nv-border bg-transparent py-1.5 text-[11px] font-medium text-nv-ink-3 hover:text-nv-ink hover:bg-nv-surface-alt transition-colors cursor-pointer"
         >
-          Reset Demo Data
+          Reset Sample Data
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex bg-[#FAF8F5] text-[#18181B]">
+    <div className="min-h-screen flex bg-nv-bg text-nv-ink">
       {/* Desktop Left Sidebar */}
-      <aside className="no-print hidden lg:flex lg:flex-col w-64 shrink-0 bg-white border-r border-[#E7E2D8] sticky top-0 h-screen">
+      <aside className="no-print hidden lg:flex lg:flex-col w-56 shrink-0 bg-nv-surface border-r border-nv-border sticky top-0 h-screen">
         {renderSidebarContent()}
       </aside>
 
@@ -271,10 +282,10 @@ export function SellerShell({
       {mobileMenuOpen && (
         <div className="no-print fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/30"
+            className="fixed inset-0 bg-black/35 backdrop-blur-[1px]"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-64 max-w-[80vw] bg-white h-full border-r border-[#E7E2D8] z-10">
+          <aside className="relative w-56 max-w-[80vw] bg-nv-surface h-full border-r border-nv-border z-10">
             {renderSidebarContent()}
           </aside>
         </div>
@@ -283,20 +294,20 @@ export function SellerShell({
       {/* Right Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Slim Top Context Bar */}
-        <header className="no-print h-14 bg-white border-b border-[#E7E2D8] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+        <header className="no-print h-14 bg-nv-surface border-b border-nv-border px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden rounded-lg border border-[#D8D1C5] p-1.5 text-[#4A4742] hover:bg-[#FAF8F5] cursor-pointer"
+              className="lg:hidden rounded-sm border border-nv-border-input p-1.5 text-nv-ink-2 hover:text-nv-ink cursor-pointer"
             >
               <svg
-                className="w-5 h-5"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="1.7"
               >
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <line x1="3" y1="12" x2="21" y2="12" />
@@ -304,25 +315,25 @@ export function SellerShell({
               </svg>
             </button>
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-semibold text-[#18181B] truncate">
+              <div className="text-sm font-semibold text-nv-ink truncate tracking-tight">
                 {headerTitle ?? currentNav.label}
-              </h1>
-              <p className="text-xs text-[#64605A] truncate hidden sm:block">
-                {headerSubtitle ?? currentNav.subtitle}
-              </p>
+              </div>
+              {headerSubtitle && (
+                <p className="text-[11px] text-nv-ink-3 truncate hidden sm:block">
+                  {headerSubtitle}
+                </p>
+              )}
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden md:inline-block text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#FDF9F0] border border-[#E6D5B3] text-[#825F21]">
-              Demo Mode
-            </span>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeSwitcher />
             {topAction}
           </div>
         </header>
 
-        {/* Main Workspace */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+        {/* Main Open Workspace */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full">
           {children}
         </main>
       </div>

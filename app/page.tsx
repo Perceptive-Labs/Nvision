@@ -272,9 +272,9 @@ function HomeContent() {
         <button
           type="button"
           onClick={() => openQuotationPage(activeRequirement.id)}
-          className="rounded-lg bg-[#18181B] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#27272A] transition-colors cursor-pointer"
+          className="rounded-sm bg-nv-dark px-3.5 py-1.5 text-xs font-medium text-nv-dark-ink hover:bg-nv-dark-hover transition-colors cursor-pointer"
         >
-          View Quotation →
+          Active Quotation
         </button>
       }
       onSelectModule={setActiveModule}

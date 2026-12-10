@@ -9,10 +9,7 @@ import {
   MaterialGroup,
   QuoteVersion,
 } from "../types/quotation";
-import {
-  calculateQuotationTotals,
-  formatINR,
-} from "../utils/quotationCalc";
+import { calculateQuotationTotals, formatINR } from "../utils/quotationCalc";
 import { QuotationDocument } from "./QuotationDocument";
 
 interface QuotationTabProps {
@@ -102,80 +99,117 @@ export function QuotationTab({
   };
 
   if (viewMode === "list") {
+    const confirmedCount = requirements.filter((item) =>
+      (versionsByQuote[item.id] ?? []).some((v) => v.isConfirmed)
+    ).length;
+
     return (
-      <div className="space-y-6 pb-6">
-        <section className="bg-white border border-[#E7E2D8] rounded-xl p-4 sm:p-5 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 mb-4 border-b border-[#F0ECE3]">
-            <div>
-              <h2 className="text-sm sm:text-base font-semibold text-[#18181B]">
-                Quotations ({requirements.length})
-              </h2>
-              <p className="text-xs text-[#64605A]">
-                Click any quotation card to open its sheet and inspect all customer-created versions
-              </p>
+      <div className="space-y-6 pb-8">
+        {/* Page Header + Inline Stats */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-nv-border">
+          <div>
+            <h1 className="font-editorial text-3xl font-semibold tracking-tight text-nv-ink">
+              Quotations
+            </h1>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-nv-ink-3 mt-1.5">
+              <span>
+                <strong className="font-mono text-nv-ink">
+                  {requirements.length}
+                </strong>{" "}
+                {requirements.length === 1 ? "quotation" : "quotations"}
+              </span>
+              <span className="text-nv-border-input">|</span>
+              <span>
+                <strong className="font-mono text-nv-ink">
+                  {confirmedCount}
+                </strong>{" "}
+                client confirmed
+              </span>
             </div>
-            <button
-              type="button"
-              onClick={onBackToEdit}
-              className="self-start sm:self-auto rounded-lg border border-[#D8D1C5] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
-            >
-              Manage Requirements
-            </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {requirements.map((item) => {
-              const isSelected = item.id === requirement.id;
-              const itemVersions = versionsByQuote[item.id] ?? [];
-              const customVers = itemVersions.filter((v) => !v.isBase);
-              const confirmedVer = itemVersions.find((v) => v.isConfirmed);
-              const baseTotal = calculateQuotationTotals(
-                item,
-                formula,
-                rateCard
-              ).estimatedInvoiceAmount;
-              const confirmedTotal = confirmedVer
-                ? calculateQuotationTotals(
-                    confirmedVer.requirement,
-                    formula,
-                    rateCard
-                  ).estimatedInvoiceAmount
-                : null;
+          <button
+            type="button"
+            onClick={onBackToEdit}
+            className="self-start sm:self-auto rounded-sm border border-nv-border-input bg-nv-surface px-3.5 py-2 text-xs font-medium text-nv-ink hover:border-nv-accent transition-colors cursor-pointer"
+          >
+            Manage Requirements
+          </button>
+        </div>
 
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => {
-                    if (onOpenQuotationDetail) {
-                      onOpenQuotationDetail(item.id);
-                    } else {
-                      onSelectRequirement(item.id);
-                      onViewModeChange("detail");
-                    }
-                  }}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
+        {/* Architectural Quotations Master Table */}
+        <div className="bg-nv-surface border border-nv-border overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr className="border-b border-nv-border bg-nv-surface-alt/80 text-[10px] font-semibold uppercase tracking-[0.12em] text-nv-ink-4">
+                <th className="py-3 pl-5 pr-3">Quote No.</th>
+                <th className="py-3 px-3">Client &amp; Piece</th>
+                <th className="py-3 px-3 text-right">Base (v1)</th>
+                <th className="py-3 px-3">Client Options</th>
+                <th className="py-3 px-3">Confirmation</th>
+                <th className="py-3 pl-3 pr-5 text-right">Share / Open</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-nv-divider text-xs">
+              {requirements.map((item) => {
+                const isSelected = item.id === requirement.id;
+                const itemVersions = versionsByQuote[item.id] ?? [];
+                const customVers = itemVersions.filter((v) => !v.isBase);
+                const confirmedVer = itemVersions.find((v) => v.isConfirmed);
+                const baseTotal = calculateQuotationTotals(
+                  item,
+                  formula,
+                  rateCard
+                ).estimatedInvoiceAmount;
+                const confirmedTotal = confirmedVer
+                  ? calculateQuotationTotals(
+                      confirmedVer.requirement,
+                      formula,
+                      rateCard
+                    ).estimatedInvoiceAmount
+                  : null;
+
+                return (
+                  <tr
+                    key={item.id}
+                    onClick={() => {
                       if (onOpenQuotationDetail) {
                         onOpenQuotationDetail(item.id);
                       } else {
                         onSelectRequirement(item.id);
                         onViewModeChange("detail");
                       }
-                    }
-                  }}
-                  className={`rounded-xl border p-3.5 transition-all cursor-pointer flex flex-col justify-between ${
-                    isSelected
-                      ? "bg-[#FDF9F0] border-[#9A722A] shadow-xs"
-                      : "bg-[#FAF8F5] border-[#E7E2D8] hover:border-[#C9A35B] hover:bg-white"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-10 h-10 rounded-lg overflow-hidden bg-white border border-[#E7E2D8] shrink-0 relative flex items-center justify-center">
+                    }}
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        if (onOpenQuotationDetail) {
+                          onOpenQuotationDetail(item.id);
+                        } else {
+                          onSelectRequirement(item.id);
+                          onViewModeChange("detail");
+                        }
+                      }
+                    }}
+                    className={`group transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-nv-tint/45 hover:bg-nv-tint/80"
+                        : "hover:bg-nv-surface-alt"
+                    }`}
+                  >
+                    <td className="py-3.5 pl-5 pr-3 align-middle whitespace-nowrap">
+                      <div className="font-mono font-semibold text-nv-accent">
+                        {item.quotationNo}
+                      </div>
+                      <div className="text-[11px] text-nv-ink-4 mt-0.5">
+                        {item.date}
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-3 align-middle">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 shrink-0 overflow-hidden bg-nv-surface-alt border border-nv-border relative flex items-center justify-center">
                           {item.productImage ? (
                             <Image
                               src={item.productImage}
@@ -185,89 +219,81 @@ export function QuotationTab({
                               className="object-cover"
                             />
                           ) : (
-                            <span className="text-[10px] text-[#8C867D]">
-                              No img
+                            <span className="text-[9px] text-nv-ink-4">
+                              None
                             </span>
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[11px] font-mono font-semibold text-[#825F21]">
-                              {item.quotationNo}
-                            </span>
-                            {isSelected && (
-                              <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[#18181B] text-[#E6C78B]">
-                                Active
-                              </span>
-                            )}
+                          <div className="font-semibold text-sm text-nv-ink truncate">
+                            {item.customerName || "Untitled Client"}
                           </div>
-                          <div className="text-sm font-semibold text-[#18181B] truncate mt-0.5">
-                            {item.customerName || "Untitled Customer"}
+                          <div className="text-nv-ink-3 truncate max-w-[260px]">
+                            {item.productName || "No piece title"}
                           </div>
                         </div>
                       </div>
+                    </td>
 
-                      <span className="text-[11px] text-[#8C867D] shrink-0">
-                        {item.date}
-                      </span>
-                    </div>
+                    <td className="py-3.5 px-3 align-middle text-right font-mono font-semibold tabular-nums text-nv-ink whitespace-nowrap">
+                      {formatINR(baseTotal)}
+                    </td>
 
-                    <div className="text-xs text-[#64605A] truncate mb-2.5">
-                      {item.productName || "No product specified"}
-                    </div>
-
-                    {/* Versions Summary Pills */}
-                    <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white border border-[#E7E2D8] text-[#4A4742]">
-                        v1 Base: {formatINR(baseTotal)}
-                      </span>
-                      {customVers.length > 0 && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#FDF9F0] border border-[#E6D5B3] text-[#825F21]">
-                          +{customVers.length} customer{" "}
-                          {customVers.length === 1 ? "version" : "versions"}
+                    <td className="py-3.5 px-3 align-middle whitespace-nowrap">
+                      {customVers.length > 0 ? (
+                        <span className="text-nv-accent-hover font-medium">
+                          +{customVers.length} custom{" "}
+                          {customVers.length === 1 ? "option" : "options"}
                         </span>
+                      ) : (
+                        <span className="text-nv-ink-4">Original only</span>
                       )}
-                      {confirmedVer && confirmedTotal !== null && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800">
-                          ✓ {confirmedVer.label.split("—")[0].trim()} (
-                          {formatINR(confirmedTotal)})
-                        </span>
+                    </td>
+
+                    <td className="py-3.5 px-3 align-middle whitespace-nowrap">
+                      {confirmedVer && confirmedTotal !== null ? (
+                        <div>
+                          <span className="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                            {confirmedVer.label.split("—")[0].trim()}
+                          </span>
+                          <div className="font-mono text-[11px] text-nv-ink-3">
+                            {formatINR(confirmedTotal)}
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-nv-ink-4">Pending</span>
                       )}
-                    </div>
-                  </div>
+                    </td>
 
-                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#E7E2D8]/80 text-[11px]">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleCopyCustomerLink(item.id, true);
-                        }}
-                        className="font-medium text-[#4A4742] hover:text-[#18181B] cursor-pointer"
-                      >
-                        {copiedCardId === item.id ? "✓ Copied" : "Copy Link"}
-                      </button>
-                      <span className="text-[#D8D1C5]">·</span>
-                      <Link
-                        href={`/quote?id=${encodeURIComponent(item.id)}`}
-                        target="_blank"
-                        onClick={(e) => e.stopPropagation()}
-                        className="font-medium text-[#825F21] hover:underline"
-                      >
-                        Customer View ↗
-                      </Link>
-                    </div>
-
-                    <span className="font-semibold text-[#9A722A]">
-                      Open →
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                    <td className="py-3.5 pl-3 pr-5 align-middle text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCopyCustomerLink(item.id, true);
+                          }}
+                          className="rounded-sm border border-nv-border-input bg-nv-surface px-2.5 py-1 text-[11px] font-medium text-nv-ink-2 hover:text-nv-ink transition-colors cursor-pointer"
+                        >
+                          {copiedCardId === item.id ? "Copied" : "Copy Link"}
+                        </button>
+                        <Link
+                          href={`/quote?id=${encodeURIComponent(item.id)}`}
+                          target="_blank"
+                          onClick={(e) => e.stopPropagation()}
+                          className="rounded-sm border border-nv-border-tint bg-nv-tint px-2.5 py-1 text-[11px] font-medium text-nv-accent-hover hover:bg-nv-tint-hover transition-colors"
+                        >
+                          Client View
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   }
@@ -281,139 +307,136 @@ export function QuotationTab({
     : activeVersion.label;
 
   return (
-    <div className="space-y-4">
-      {/* Action Bar (hidden when printing) */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E7E2D8] rounded-xl px-4 py-3 shadow-xs">
-        <div className="flex flex-wrap items-center gap-3">
+    <div className="space-y-5 pb-10">
+      {/* Top Action Strip (hidden when printing) */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-nv-border">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs">
           <button
             type="button"
             onClick={() => onViewModeChange("list")}
-            className="text-sm font-medium text-[#4A4742] hover:text-[#18181B] cursor-pointer"
+            className="inline-flex items-center gap-1 font-medium text-nv-ink-3 hover:text-nv-ink cursor-pointer"
           >
-            ← All Quotations ({requirements.length})
+            <svg
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            Quotations ({requirements.length})
           </button>
-
-          <span className="text-[#D8D1C5]">|</span>
-
+          <span className="text-nv-border-input">/</span>
+          <span className="font-mono font-semibold text-nv-accent">
+            {requirement.quotationNo}
+          </span>
+          <span className="text-nv-border-input">·</span>
           <button
             type="button"
             onClick={onBackToEdit}
-            className="text-xs font-medium text-[#825F21] hover:underline cursor-pointer"
+            className="font-medium text-nv-ink-2 hover:text-nv-accent underline underline-offset-2 cursor-pointer"
           >
             Edit Requirement
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => handleCopyCustomerLink(requirement.id, false)}
-            className="rounded-lg border border-[#D8D1C5] bg-white px-3.5 py-2 text-xs font-medium text-[#18181B] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+            className="rounded-sm border border-nv-border-input bg-nv-surface px-3 py-1.5 text-xs font-medium text-nv-ink hover:bg-nv-surface-alt transition-colors cursor-pointer"
           >
-            {copiedLink ? "✓ Link Copied" : "Copy Customer Link"}
+            {copiedLink ? "Link Copied" : "Copy Client Link"}
           </button>
           <Link
             href={`/quote?id=${encodeURIComponent(requirement.id)}`}
             target="_blank"
-            className="rounded-lg border border-[#E6D5B3] bg-[#FDF9F0] px-3.5 py-2 text-xs font-semibold text-[#825F21] hover:bg-[#F7EEDB] transition-colors"
+            className="rounded-sm border border-nv-border-tint bg-nv-tint px-3 py-1.5 text-xs font-semibold text-nv-accent-hover hover:bg-nv-tint-hover transition-colors"
           >
-            Open Customer View ↗
+            Open Client View
           </Link>
           <button
             type="button"
             onClick={() => window.print()}
-            className="rounded-lg bg-[#9A722A] px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-[#825F21] transition-colors cursor-pointer"
+            className="rounded-sm bg-nv-accent px-3.5 py-1.5 text-xs font-semibold text-nv-accent-ink hover:bg-nv-accent-hover transition-colors cursor-pointer"
           >
-            Print / Save PDF
+            Print / PDF
           </button>
         </div>
       </div>
 
-      {/* Customer & Seller Versions Panel (hidden when printing) */}
-      <section className="no-print bg-white border border-[#E7E2D8] rounded-xl p-4 shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-semibold text-[#18181B]">
-              Quotation Versions ({versions.length})
-            </h2>
-            <p className="text-xs text-[#64605A]">
-              {customVersions.length > 0
-                ? `Old base values are shown in red inside the quotation when viewing a customer version.`
-                : `No customer versions created yet for ${requirement.quotationNo}. Share the customer link so they can create custom options.`}
-            </p>
+      {/* Sheet Container: Flush Revision Tabs Bar directly attached to the Appraisal Sheet */}
+      <div className="w-full">
+        <div className="no-print bg-nv-surface-alt border border-b-0 border-nv-border px-4 pt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1">
+            {versions.map((ver) => {
+              const isSelected = ver.id === activeVersion.id;
+              const verTotal = calculateQuotationTotals(
+                ver.requirement,
+                formula,
+                rateCard
+              ).estimatedInvoiceAmount;
+              const verDelta = verTotal - baseTotals.estimatedInvoiceAmount;
+
+              return (
+                <button
+                  key={ver.id}
+                  type="button"
+                  onClick={() => handleSelectVersion(ver.id)}
+                  className={`relative px-3.5 py-2.5 text-xs transition-colors cursor-pointer flex items-center gap-2 border-t border-x ${
+                    isSelected
+                      ? "bg-nv-surface border-nv-border text-nv-ink font-semibold -mb-px pb-[11px]"
+                      : "bg-transparent border-transparent text-nv-ink-3 hover:text-nv-ink"
+                  }`}
+                >
+                  <span>{ver.label}</span>
+                  <span className="font-mono tabular-nums text-nv-accent">
+                    {formatINR(verTotal)}
+                  </span>
+                  {!ver.isBase && verDelta !== 0 && (
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        verDelta < 0
+                          ? "text-emerald-700"
+                          : "text-nv-accent-hover"
+                      }`}
+                    >
+                      ({verDelta > 0 ? "+" : ""}
+                      {formatINR(verDelta)})
+                    </span>
+                  )}
+                  {ver.isConfirmed && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-emerald-600"
+                      title="Customer confirmed"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+
+          <div className="pb-2 flex items-center gap-3">
+            {customVersions.length > 0 && !activeVersion.isBase && (
+              <span className="text-[11px] text-nv-ink-3 hidden md:inline">
+                Old v1 values shown in red
+              </span>
+            )}
             {!activeVersion.isBase && (
               <button
                 type="button"
                 onClick={handleApplyToBase}
-                className="rounded-lg bg-[#18181B] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#27272A] transition-colors cursor-pointer"
+                className="rounded-sm bg-nv-dark px-3 py-1 text-[11px] font-medium text-nv-dark-ink hover:bg-nv-dark-hover transition-colors cursor-pointer"
               >
-                Apply to Seller Base (v1)
+                Adopt as Base (v1)
               </button>
             )}
-            <span className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-[#FAF8F5] border border-[#E7E2D8] text-[#64605A]">
-              Linked to {requirement.quotationNo}
-            </span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {versions.map((ver) => {
-            const isSelected = ver.id === activeVersion.id;
-            const verTotal = calculateQuotationTotals(
-              ver.requirement,
-              formula,
-              rateCard
-            ).estimatedInvoiceAmount;
-            const verDelta = verTotal - baseTotals.estimatedInvoiceAmount;
-
-            return (
-              <button
-                key={ver.id}
-                type="button"
-                onClick={() => handleSelectVersion(ver.id)}
-                className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition-colors cursor-pointer ${
-                  isSelected
-                    ? "bg-[#FDF9F0] border-[#9A722A] text-[#18181B] shadow-xs"
-                    : "bg-[#FAF8F5] border-[#E7E2D8] text-[#4A4742] hover:bg-white"
-                }`}
-              >
-                {ver.isBase ? (
-                  <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[#18181B] text-[#E6C78B]">
-                    Base
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[#EFEAE0] text-[#4A4742]">
-                    Customer
-                  </span>
-                )}
-                <span className="font-semibold">{ver.label}</span>
-                <span className="font-mono tabular-nums font-semibold text-[#9A722A]">
-                  {formatINR(verTotal)}
-                </span>
-                {!ver.isBase && verDelta !== 0 && (
-                  <span
-                    className={`font-mono text-[11px] tabular-nums ${
-                      verDelta < 0 ? "text-emerald-700" : "text-[#825F21]"
-                    }`}
-                  >
-                    ({verDelta > 0 ? "+" : ""}
-                    {formatINR(verDelta)})
-                  </span>
-                )}
-                {ver.isConfirmed && (
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                    ✓ Customer Confirmed
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
         {appliedNotice && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900 flex items-center justify-between">
+          <div className="no-print border-x border-nv-border bg-emerald-50 px-4 py-2 text-xs text-emerald-900 flex items-center justify-between">
             <span>{appliedNotice}</span>
             <button
               type="button"
@@ -424,10 +447,7 @@ export function QuotationTab({
             </button>
           </div>
         )}
-      </section>
 
-      {/* Printable Quotation Sheet */}
-      <div className="max-w-5xl mx-auto">
         <QuotationDocument
           requirement={activeVersion.requirement}
           baseRequirement={

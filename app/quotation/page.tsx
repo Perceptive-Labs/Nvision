@@ -180,7 +180,7 @@ function QuotationDetailContent() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="rounded-lg bg-[#9A722A] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#825F21] transition-colors cursor-pointer"
+          className="rounded-sm bg-nv-accent px-3.5 py-1.5 text-xs font-medium text-nv-accent-ink hover:bg-nv-accent-hover transition-colors cursor-pointer"
         >
           Print / Save PDF
         </button>

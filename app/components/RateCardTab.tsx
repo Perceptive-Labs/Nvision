@@ -189,100 +189,97 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      {/* Left Column: Material Groups */}
-      <aside className="lg:col-span-4 xl:col-span-3 space-y-4">
-        <div className="bg-white border border-[#E7E2D8] rounded-xl p-4 shadow-xs">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#64605A]">
-                Material Groups
-              </h2>
-              <p className="text-xs text-[#8C867D] mt-0.5">
-                Select or add a material group
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowAddGroup((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#9A722A] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-[#825F21] transition-colors cursor-pointer"
-            >
-              <span>+ Group</span>
-            </button>
-          </div>
+    <div className="space-y-6 pb-8">
+      {/* Page Title */}
+      <div className="pb-5 border-b border-nv-border flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="font-editorial text-3xl font-semibold tracking-tight text-nv-ink">
+            Material Rate Card
+          </h1>
+          <p className="text-xs text-nv-ink-3 mt-1">
+            Configure purity tiers, diamond qualities, and per-carat/gram tariffs
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowAddGroup((v) => !v)}
+          className="self-start sm:self-auto rounded-sm border border-nv-border-input bg-nv-surface px-3.5 py-2 text-xs font-medium text-nv-ink hover:border-nv-accent transition-colors cursor-pointer"
+        >
+          {showAddGroup ? "Close" : "+ New Material Group"}
+        </button>
+      </div>
 
+      {/* Flush Master-Detail Split Sheet */}
+      <div className="bg-nv-surface border border-nv-border grid grid-cols-1 lg:grid-cols-12">
+        {/* Left Master Rail */}
+        <aside className="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-nv-border bg-nv-surface-alt/40">
           {showAddGroup && (
             <form
               onSubmit={handleAddGroup}
-              className="mb-4 p-3 rounded-lg bg-[#FAF8F5] border border-[#E7E2D8] space-y-2.5"
+              className="p-4 border-b border-nv-border bg-nv-tint/50 space-y-2.5"
             >
-              <div>
-                <label className="block text-xs font-medium text-[#18181B] mb-1">
-                  Group Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Platinum, Silver"
-                  value={newGroupName}
-                  onChange={(e) => setNewGroupName(e.target.value)}
-                  className="w-full rounded-md border border-[#D8D1C5] bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#9A722A]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#18181B] mb-1">
-                  Description (optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="Brief note"
-                  value={newGroupDesc}
-                  onChange={(e) => setNewGroupDesc(e.target.value)}
-                  className="w-full rounded-md border border-[#D8D1C5] bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#9A722A]"
-                />
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-1">
+              <input
+                type="text"
+                required
+                placeholder="Group name (e.g. Platinum)"
+                value={newGroupName}
+                onChange={(e) => setNewGroupName(e.target.value)}
+                className="w-full rounded-sm border border-nv-border-input bg-nv-surface px-2.5 py-1.5 text-xs focus:outline-none focus:border-nv-accent"
+              />
+              <input
+                type="text"
+                placeholder="Brief description (optional)"
+                value={newGroupDesc}
+                onChange={(e) => setNewGroupDesc(e.target.value)}
+                className="w-full rounded-sm border border-nv-border-input bg-nv-surface px-2.5 py-1.5 text-xs focus:outline-none focus:border-nv-accent"
+              />
+              <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowAddGroup(false)}
-                  className="px-2.5 py-1 text-xs text-[#64605A] hover:text-[#18181B] cursor-pointer"
+                  className="px-2 py-1 text-[11px] text-nv-ink-3 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-md bg-[#18181B] px-3 py-1 text-xs font-medium text-white hover:bg-[#27272A] cursor-pointer"
+                  className="rounded-sm bg-nv-dark px-3 py-1 text-[11px] font-medium text-nv-dark-ink cursor-pointer"
                 >
-                  Save Group
+                  Save
                 </button>
               </div>
             </form>
           )}
 
-          <div className="space-y-1.5">
+          <div className="divide-y divide-nv-divider">
             {groups.map((grp) => {
               const isSelected = activeGroup?.id === grp.id;
               return (
                 <div
                   key={grp.id}
-                  className={`group flex items-center justify-between rounded-lg border px-3 py-2.5 transition-colors ${
+                  className={`group flex items-start justify-between px-4 py-3.5 transition-colors relative ${
                     isSelected
-                      ? "bg-[#FDF9F0] border-[#C9A35B] text-[#18181B]"
-                      : "bg-white border-transparent hover:bg-[#FAF8F5] text-[#4A4742]"
+                      ? "bg-nv-surface text-nv-ink"
+                      : "hover:bg-nv-surface-alt text-nv-ink-2"
                   }`}
                 >
+                  {isSelected && (
+                    <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-nv-accent" />
+                  )}
                   <button
                     type="button"
                     onClick={() => setSelectedGroupId(grp.id)}
-                    className="flex-1 text-left cursor-pointer"
+                    className="flex-1 text-left cursor-pointer min-w-0"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-sm">{grp.name}</span>
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-[#EFEAE0] text-[#64605A] tabular-nums">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-sm truncate">
+                        {grp.name}
+                      </span>
+                      <span className="font-mono text-[11px] text-nv-ink-4 tabular-nums">
                         {grp.categories.length}
                       </span>
                     </div>
-                    <p className="text-xs text-[#8C867D] line-clamp-1 mt-0.5">
+                    <p className="text-[11px] text-nv-ink-3 line-clamp-1 mt-0.5">
                       {grp.description}
                     </p>
                   </button>
@@ -291,110 +288,98 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
                       type="button"
                       onClick={() => handleDeleteGroup(grp.id)}
                       title={`Remove ${grp.name}`}
-                      className="ml-2 opacity-0 group-hover:opacity-100 text-xs text-[#A1A1AA] hover:text-red-600 transition-opacity cursor-pointer"
+                      aria-label={`Remove ${grp.name}`}
+                      className="ml-2 opacity-0 group-hover:opacity-100 text-nv-ink-muted hover:text-red-600 transition-opacity cursor-pointer"
                     >
-                      ✕
+                      <svg
+                        className="w-3.5 h-3.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                      >
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
                     </button>
                   )}
                 </div>
               );
             })}
           </div>
-        </div>
-      </aside>
+        </aside>
 
-      {/* Right Column: Categories & Character:Value Specs */}
-      <section className="lg:col-span-8 xl:col-span-9 space-y-5">
-        {activeGroup ? (
-          <>
-            {/* Group Header + Add Category Form */}
-            <div className="bg-white border border-[#E7E2D8] rounded-xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-semibold text-[#18181B]">
-                    {activeGroup.name} Rate Card
-                  </h3>
-                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#FDF9F0] border border-[#E6D5B3] text-[#825F21]">
-                    {activeGroup.categories.length} Categories
-                  </span>
+        {/* Right Detail Matrix */}
+        <section className="lg:col-span-9 divide-y divide-nv-border">
+          {activeGroup ? (
+            <>
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-editorial text-2xl font-semibold text-nv-ink">
+                    {activeGroup.name}
+                  </h2>
+                  <p className="text-xs text-nv-ink-3 mt-0.5">
+                    {activeGroup.description}
+                  </p>
                 </div>
-                <p className="text-sm text-[#64605A] mt-0.5">
-                  {activeGroup.description}
-                </p>
-              </div>
 
-              <form
-                onSubmit={handleAddCategory}
-                className="flex items-center gap-2 shrink-0"
-              >
-                <input
-                  type="text"
-                  placeholder="New category (e.g. 10KT Gold)"
-                  value={newCategoryName}
-                  onChange={(e) => setNewCategoryName(e.target.value)}
-                  className="w-52 rounded-lg border border-[#D8D1C5] bg-[#FAF8F5] px-3 py-1.5 text-sm focus:outline-none focus:border-[#9A722A] focus:bg-white"
-                />
-                <button
-                  type="submit"
-                  className="rounded-lg bg-[#18181B] px-3.5 py-1.5 text-sm font-medium text-white hover:bg-[#27272A] transition-colors cursor-pointer"
+                <form
+                  onSubmit={handleAddCategory}
+                  className="flex items-center gap-2 shrink-0"
                 >
-                  + Add Category
-                </button>
-              </form>
-            </div>
-
-            {/* Category Cards Grid */}
-            {activeGroup.categories.length === 0 ? (
-              <div className="bg-white border border-dashed border-[#D8D1C5] rounded-xl p-10 text-center">
-                <p className="text-sm font-medium text-[#18181B]">
-                  No categories in {activeGroup.name} yet
-                </p>
-                <p className="text-xs text-[#64605A] mt-1">
-                  Add a category above (like 18KT Gold or 24KT Gold) to configure its Character : Value specs.
-                </p>
+                  <input
+                    type="text"
+                    placeholder="New tier (e.g. 10KT Gold)"
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    className="w-48 rounded-sm border border-nv-border-input bg-nv-surface-alt px-2.5 py-1.5 text-xs focus:outline-none focus:border-nv-accent focus:bg-nv-surface"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-sm bg-nv-accent px-3 py-1.5 text-xs font-semibold text-nv-accent-ink hover:bg-nv-accent-hover transition-colors cursor-pointer"
+                  >
+                    + Add Tier
+                  </button>
+                </form>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {activeGroup.categories.map((cat) => {
-                  const draft = newSpecDrafts[cat.id] ?? {
-                    character: "",
-                    value: "",
-                  };
-                  return (
-                    <div
-                      key={cat.id}
-                      className="bg-white border border-[#E7E2D8] rounded-xl overflow-hidden shadow-xs flex flex-col"
-                    >
-                      {/* Category Header */}
-                      <div className="px-4 py-3 bg-[#FAF8F5] border-b border-[#E7E2D8] flex items-center justify-between gap-2">
-                        <input
-                          type="text"
-                          value={cat.name}
-                          onChange={(e) =>
-                            handleRenameCategory(cat.id, e.target.value)
-                          }
-                          aria-label="Category name"
-                          className="font-semibold text-sm text-[#18181B] bg-transparent border border-transparent hover:border-[#D8D1C5] focus:border-[#9A722A] focus:bg-white rounded px-1.5 py-0.5 focus:outline-none flex-1"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteCategory(cat.id)}
-                          className="text-xs text-[#8C867D] hover:text-red-600 px-1.5 py-0.5 rounded cursor-pointer"
-                          title="Delete category"
-                        >
-                          Remove
-                        </button>
-                      </div>
 
-                      {/* Specs Table (Character : Value) */}
-                      <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-                        <div className="space-y-2">
-                          <div className="grid grid-cols-12 gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#8C867D] px-1">
-                            <div className="col-span-5">Character</div>
-                            <div className="col-span-6">Value</div>
-                            <div className="col-span-1"></div>
-                          </div>
+              {activeGroup.categories.length === 0 ? (
+                <div className="p-10 text-center text-xs text-nv-ink-3">
+                  No categories in {activeGroup.name} yet. Add a tier above to
+                  configure its specifications.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:gap-px bg-nv-border">
+                  {activeGroup.categories.map((cat) => {
+                    const draft = newSpecDrafts[cat.id] ?? {
+                      character: "",
+                      value: "",
+                    };
+                    return (
+                      <div
+                        key={cat.id}
+                        className="bg-nv-surface p-5 flex flex-col justify-between space-y-3"
+                      >
+                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-nv-divider">
+                          <input
+                            type="text"
+                            value={cat.name}
+                            onChange={(e) =>
+                              handleRenameCategory(cat.id, e.target.value)
+                            }
+                            aria-label="Category name"
+                            className="font-semibold text-sm text-nv-ink bg-transparent border border-transparent hover:border-nv-border-input focus:border-nv-accent focus:bg-nv-surface rounded-sm px-1.5 py-0.5 focus:outline-none flex-1"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCategory(cat.id)}
+                            className="text-[11px] text-nv-ink-4 hover:text-red-600 cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
 
+                        <div className="space-y-1.5 flex-1">
                           {cat.specs.map((spec) => (
                             <div
                               key={spec.id}
@@ -412,7 +397,7 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
                                   )
                                 }
                                 aria-label="Spec character"
-                                className="col-span-5 rounded-md border border-[#E7E2D8] bg-[#FAF8F5] px-2.5 py-1 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#9A722A] focus:bg-white"
+                                className="col-span-5 rounded-sm border border-nv-border bg-nv-surface-alt px-2 py-1 text-xs text-nv-ink-2 focus:outline-none focus:border-nv-accent focus:bg-nv-surface"
                               />
                               <input
                                 type="text"
@@ -426,27 +411,36 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
                                   )
                                 }
                                 aria-label="Spec value"
-                                className="col-span-6 rounded-md border border-[#E7E2D8] bg-white px-2.5 py-1 text-xs font-mono text-[#18181B] focus:outline-none focus:border-[#9A722A]"
+                                className="col-span-6 rounded-sm border border-nv-border bg-nv-surface px-2 py-1 text-xs font-mono text-nv-ink focus:outline-none focus:border-nv-accent"
                               />
                               <button
                                 type="button"
                                 onClick={() =>
                                   handleDeleteSpec(cat.id, spec.id)
                                 }
-                                className="col-span-1 text-center text-xs text-[#A1A1AA] hover:text-red-600 cursor-pointer"
+                                className="col-span-1 flex justify-center text-nv-ink-muted hover:text-red-600 cursor-pointer"
                                 title="Remove spec"
+                                aria-label="Remove spec"
                               >
-                                ✕
+                                <svg
+                                  className="w-3 h-3"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                >
+                                  <line x1="18" y1="6" x2="6" y2="18" />
+                                  <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
                               </button>
                             </div>
                           ))}
                         </div>
 
-                        {/* Add New Character : Value Row */}
-                        <div className="pt-2 border-t border-[#F0ECE3] grid grid-cols-12 gap-2 items-center">
+                        <div className="pt-2 border-t border-nv-divider grid grid-cols-12 gap-2 items-center">
                           <input
                             type="text"
-                            placeholder="Character"
+                            placeholder="Attribute"
                             value={draft.character}
                             onChange={(e) =>
                               setNewSpecDrafts((prev) => ({
@@ -454,7 +448,7 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
                                 [cat.id]: { ...draft, character: e.target.value },
                               }))
                             }
-                            className="col-span-5 rounded-md border border-dashed border-[#D8D1C5] bg-white px-2.5 py-1 text-xs focus:outline-none focus:border-[#9A722A]"
+                            className="col-span-5 rounded-sm border border-dashed border-nv-border-input bg-nv-surface px-2 py-1 text-xs focus:outline-none focus:border-nv-accent"
                           />
                           <input
                             type="text"
@@ -472,25 +466,25 @@ export function RateCardTab({ groups, onChange }: RateCardTabProps) {
                                 handleAddSpec(cat.id);
                               }
                             }}
-                            className="col-span-5 rounded-md border border-dashed border-[#D8D1C5] bg-white px-2.5 py-1 text-xs font-mono focus:outline-none focus:border-[#9A722A]"
+                            className="col-span-5 rounded-sm border border-dashed border-nv-border-input bg-nv-surface px-2 py-1 text-xs font-mono focus:outline-none focus:border-nv-accent"
                           />
                           <button
                             type="button"
                             onClick={() => handleAddSpec(cat.id)}
-                            className="col-span-2 rounded-md bg-[#F3EFE6] hover:bg-[#E7DFCE] text-[#18181B] py-1 text-xs font-medium transition-colors cursor-pointer"
+                            className="col-span-2 rounded-sm bg-nv-surface-warm hover:bg-nv-border-warm text-nv-ink py-1 text-[11px] font-medium transition-colors cursor-pointer"
                           >
-                            + Add
+                            Add
                           </button>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </>
-        ) : null}
-      </section>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          ) : null}
+        </section>
+      </div>
     </div>
   );
 }
