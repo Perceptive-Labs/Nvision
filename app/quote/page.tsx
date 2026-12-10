@@ -22,6 +22,7 @@ import {
   calculateQuotationTotals,
   formatINR,
   formatNumber,
+  resolveStoneDefaultsFromRateCard,
 } from "../utils/quotationCalc";
 import {
   STORAGE_KEYS,
@@ -127,9 +128,10 @@ export default function CustomerQuotePage() {
 
   const baseTotals = calculateQuotationTotals(
     baseVersion.requirement,
-    formula
+    formula,
+    rateCard
   );
-  const totals = calculateQuotationTotals(req, formula);
+  const totals = calculateQuotationTotals(req, formula, rateCard);
   const deltaVsBase =
     totals.estimatedInvoiceAmount - baseTotals.estimatedInvoiceAmount;
 
@@ -203,19 +205,21 @@ export default function CustomerQuotePage() {
   };
 
   const handleAddStone = () => {
+    const defaultGroup: StoneGroupType = "Small Diamond";
+    const defaults = resolveStoneDefaultsFromRateCard(defaultGroup, rateCard);
     const newRow: StoneRequirementRow = {
       id: `st-${Date.now()}`,
-      group: "Small Diamond",
-      shape: "Round",
+      group: defaultGroup,
+      shape: defaults?.shape ?? "Round",
       place: "Accent",
       mm: "1.50",
-      colour: "E-F",
-      clarity: "VVS",
-      cutting: "Excellent",
+      colour: defaults?.colour ?? "E-F",
+      clarity: defaults?.clarity ?? "VVS",
+      cutting: defaults?.cutting ?? "Excellent",
       pcs: 1,
       wtPerPcs: 0.05,
       unit: "Carat",
-      ratePerUnit: 58000,
+      ratePerUnit: defaults?.ratePerUnit ?? 58000,
     };
     updateActiveVersion((v) => ({
       ...v,
@@ -231,6 +235,34 @@ export default function CustomerQuotePage() {
     field: K,
     value: StoneRequirementRow[K]
   ) => {
+    if (field === "group") {
+      const nextGroup = value as StoneGroupType;
+      const defaults = resolveStoneDefaultsFromRateCard(nextGroup, rateCard);
+      updateActiveVersion((v) => ({
+        ...v,
+        requirement: {
+          ...v.requirement,
+          stones: v.requirement.stones.map((s) =>
+            s.id === stoneId
+              ? {
+                  ...s,
+                  group: nextGroup,
+                  shape: defaults?.shape ?? s.shape,
+                  colour: defaults?.colour || s.colour,
+                  clarity: defaults?.clarity || s.clarity,
+                  cutting: defaults?.cutting || s.cutting,
+                  ratePerUnit:
+                    defaults && defaults.ratePerUnit > 0
+                      ? defaults.ratePerUnit
+                      : s.ratePerUnit,
+                }
+              : s
+          ),
+        },
+      }));
+      return;
+    }
+
     updateActiveVersion((v) => ({
       ...v,
       requirement: {
@@ -557,7 +589,49 @@ export default function CustomerQuotePage() {
                     />
                   </div>
                 </div>
-              </section>
+                    <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-xs font-medium text-[#4A4742] mb-1">
+                          Product Size
+                        </label>
+                        <input
+                          type="text"
+                          value={req.productSize}
+                          onChange={(e) =>
+                            updateActiveVersion((v) => ({
+                              ...v,
+                              requirement: {
+                                ...v.requirement,
+                                productSize: e.target.value,
+                              },
+                            }))
+                          }
+                          className="w-full rounded-lg border border-[#D8D1C5] bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#9A722A]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-[#4A4742] mb-1">
+                          Client Remark
+                        </label>
+                        <input
+                          type="text"
+                          value={req.clientRemark}
+                          onChange={(e) =>
+                            updateActiveVersion((v) => ({
+                              ...v,
+                              requirement: {
+                                ...v.requirement,
+                                clientRemark: e.target.value,
+                              },
+                            }))
+                          }
+                          placeholder="Any finish, sizing, or stone preference..."
+                          className="w-full rounded-lg border border-[#D8D1C5] bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#9A722A]"
+                        />
+                      </div>
+                    </div>
+                  </section>
 
               {/* 2. Diamond, Solitaire & Gemstone Items */}
               <section className="bg-white border border-[#E7E2D8] rounded-xl p-5 shadow-xs">
@@ -580,13 +654,14 @@ export default function CustomerQuotePage() {
                 </div>
 
                 <div className="overflow-x-auto border border-[#E7E2D8] rounded-lg">
-                  <table className="w-full text-left border-collapse text-xs min-w-[680px]">
+                  <table className="w-full text-left border-collapse text-xs min-w-[760px]">
                     <thead>
                       <tr className="bg-[#FAF8F5] border-b border-[#E7E2D8] text-[11px] font-semibold uppercase tracking-wider text-[#64605A]">
                         <th className="py-2 px-2">Category</th>
                         <th className="py-2 px-1.5">Shape</th>
                         <th className="py-2 px-1.5">Col</th>
                         <th className="py-2 px-1.5">Clr</th>
+                        <th className="py-2 px-1.5">Cutting</th>
                         <th className="py-2 px-1.5">Pcs</th>
                         <th className="py-2 px-1.5">Wt/Pcs</th>
                         <th className="py-2 px-1.5">Unit</th>
@@ -657,6 +732,20 @@ export default function CustomerQuotePage() {
                                 )
                               }
                               className="w-14 rounded border border-[#D8D1C5] px-1.5 py-1 text-xs"
+                            />
+                          </td>
+                          <td className="py-2 px-1.5">
+                            <input
+                              type="text"
+                              value={row.cutting}
+                              onChange={(e) =>
+                                handleUpdateStone(
+                                  row.id,
+                                  "cutting",
+                                  e.target.value
+                                )
+                              }
+                              className="w-20 rounded border border-[#D8D1C5] px-1.5 py-1 text-xs"
                             />
                           </td>
                           <td className="py-2 px-1.5">

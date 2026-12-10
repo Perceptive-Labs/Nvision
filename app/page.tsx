@@ -309,6 +309,7 @@ function HomeContent() {
         <FormulaTab
           formula={formula}
           requirement={activeRequirement}
+          rateCard={rateCard}
           onChange={handleUpdateFormula}
           onGoToQuotation={() => openQuotationPage(activeRequirement.id)}
         />

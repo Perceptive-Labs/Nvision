@@ -44,6 +44,8 @@ export interface OtherChargeItem {
   id: string;
   label: string;
   amount: number;
+  note?: string;
+  pcs?: number;
 }
 
 export interface CustomerRequirement {

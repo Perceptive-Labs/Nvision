@@ -18,6 +18,7 @@ import {
   calculateQuotationTotals,
   formatINR,
   formatNumber,
+  resolveStoneDefaultsFromRateCard,
 } from "../utils/quotationCalc";
 
 interface RequirementCardTabProps {
@@ -82,7 +83,7 @@ export function RequirementCardTab({
   const goldGroup =
     rateCard.find((g) => g.name.toLowerCase().includes("gold")) ?? rateCard[0];
   const goldCategories = goldGroup?.categories ?? [];
-  const totals = calculateQuotationTotals(requirement, formula);
+  const totals = calculateQuotationTotals(requirement, formula, rateCard);
 
   const updateField = <K extends keyof CustomerRequirement>(
     key: K,
@@ -117,19 +118,21 @@ export function RequirementCardTab({
   };
 
   const handleAddStone = () => {
+    const defaultGroup: StoneGroupType = "Small Diamond";
+    const defaults = resolveStoneDefaultsFromRateCard(defaultGroup, rateCard);
     const newRow: StoneRequirementRow = {
       id: `st-${Date.now()}`,
-      group: "Small Diamond",
-      shape: "Round",
+      group: defaultGroup,
+      shape: defaults?.shape ?? "Round",
       place: "",
       mm: "",
-      colour: "E-F",
-      clarity: "VVS",
-      cutting: "Excellent",
+      colour: defaults?.colour ?? "E-F",
+      clarity: defaults?.clarity ?? "VVS",
+      cutting: defaults?.cutting ?? "Excellent",
       pcs: 1,
       wtPerPcs: 0.05,
       unit: "Carat",
-      ratePerUnit: 58000,
+      ratePerUnit: defaults?.ratePerUnit ?? 58000,
     };
     onChange({ ...requirement, stones: [...requirement.stones, newRow] });
   };
@@ -139,6 +142,31 @@ export function RequirementCardTab({
     field: K,
     value: StoneRequirementRow[K]
   ) => {
+    if (field === "group") {
+      const nextGroup = value as StoneGroupType;
+      const defaults = resolveStoneDefaultsFromRateCard(nextGroup, rateCard);
+      onChange({
+        ...requirement,
+        stones: requirement.stones.map((row) =>
+          row.id === id
+            ? {
+                ...row,
+                group: nextGroup,
+                shape: defaults?.shape ?? row.shape,
+                colour: defaults?.colour || row.colour,
+                clarity: defaults?.clarity || row.clarity,
+                cutting: defaults?.cutting || row.cutting,
+                ratePerUnit:
+                  defaults && defaults.ratePerUnit > 0
+                    ? defaults.ratePerUnit
+                    : row.ratePerUnit,
+              }
+            : row
+        ),
+      });
+      return;
+    }
+
     onChange({
       ...requirement,
       stones: requirement.stones.map((row) =>
@@ -159,6 +187,18 @@ export function RequirementCardTab({
       ...requirement,
       otherCharges: requirement.otherCharges.map((item) =>
         item.id === id ? { ...item, amount } : item
+      ),
+    });
+  };
+
+  const handleUpdateOtherChargeMeta = (
+    id: string,
+    patch: { note?: string; pcs?: number; amount?: number }
+  ) => {
+    onChange({
+      ...requirement,
+      otherCharges: requirement.otherCharges.map((item) =>
+        item.id === id ? { ...item, ...patch } : item
       ),
     });
   };
@@ -191,7 +231,7 @@ export function RequirementCardTab({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {requirements.map((item) => {
               const isSelected = item.id === requirement.id;
-              const itemTotals = calculateQuotationTotals(item, formula);
+              const itemTotals = calculateQuotationTotals(item, formula, rateCard);
               const itemVersions = versionsByQuote[item.id] ?? [];
               const customCount = itemVersions.filter((v) => !v.isBase).length;
               const confirmedVer = itemVersions.find((v) => v.isConfirmed);
@@ -683,7 +723,7 @@ export function RequirementCardTab({
           aria-label="Diamond and gemstone requirement items"
           className="overflow-x-auto border border-[#E7E2D8] rounded-lg"
         >
-          <table className="w-full text-left border-collapse min-w-[980px]">
+          <table className="w-full text-left border-collapse min-w-[1060px]">
             <thead>
               <tr className="bg-[#FAF8F5] border-b border-[#E7E2D8] text-[11px] font-semibold uppercase tracking-wider text-[#64605A]">
                 <th className="py-2.5 px-2.5">Category</th>
@@ -692,6 +732,7 @@ export function RequirementCardTab({
                 <th className="py-2.5 px-2">MM</th>
                 <th className="py-2.5 px-2">Colour</th>
                 <th className="py-2.5 px-2">Clarity</th>
+                <th className="py-2.5 px-2">Cutting</th>
                 <th className="py-2.5 px-2">Pcs</th>
                 <th className="py-2.5 px-2">Wt / Pcs</th>
                 <th className="py-2.5 px-2">Unit</th>
@@ -776,6 +817,17 @@ export function RequirementCardTab({
                           handleUpdateStone(row.id, "clarity", e.target.value)
                         }
                         className="w-14 rounded border border-[#D8D1C5] px-2 py-1 text-xs"
+                      />
+                    </td>
+                    <td className="py-2 px-1.5">
+                      <input
+                        type="text"
+                        value={row.cutting}
+                        onChange={(e) =>
+                          handleUpdateStone(row.id, "cutting", e.target.value)
+                        }
+                        placeholder="Excellent"
+                        className="w-20 rounded border border-[#D8D1C5] px-2 py-1 text-xs"
                       />
                     </td>
                     <td className="py-2 px-1.5">
@@ -889,34 +941,81 @@ export function RequirementCardTab({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {requirement.otherCharges.map((item) => (
-            <div
-              key={item.id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-[#EFEAE0] bg-[#FAF8F5] px-3 py-2"
-            >
-              <label className="text-xs font-medium text-[#4A4742] flex-1">
-                {item.label}
-              </label>
-              <div className="relative w-28">
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#8C867D]">
-                  ₹
-                </span>
-                <input
-                  type="number"
-                  min="0"
-                  step="50"
-                  value={item.amount}
-                  onChange={(e) =>
-                    handleUpdateOtherCharge(
-                      item.id,
-                      parseFloat(e.target.value) || 0
-                    )
-                  }
-                  className="w-full rounded border border-[#D8D1C5] bg-white pl-6 pr-2 py-1 text-right text-xs font-mono tabular-nums focus:outline-none focus:border-[#9A722A]"
-                />
+          {requirement.otherCharges.map((item) => {
+            const isTikli =
+              item.id === "oc-7" || item.label.toLowerCase().includes("tikli");
+            const isSpecify =
+              item.id === "oc-9" ||
+              item.label.toLowerCase().includes("specify");
+
+            return (
+              <div
+                key={item.id}
+                className="flex flex-col gap-2 rounded-lg border border-[#EFEAE0] bg-[#FAF8F5] px-3 py-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-medium text-[#4A4742] flex-1">
+                    {item.label}
+                  </label>
+                  <div className="relative w-28">
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#8C867D]">
+                      ₹
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="50"
+                      value={item.amount}
+                      onChange={(e) =>
+                        handleUpdateOtherCharge(
+                          item.id,
+                          parseFloat(e.target.value) || 0
+                        )
+                      }
+                      className="w-full rounded border border-[#D8D1C5] bg-white pl-6 pr-2 py-1 text-right text-xs font-mono tabular-nums focus:outline-none focus:border-[#9A722A]"
+                    />
+                  </div>
+                </div>
+
+                {isTikli && (
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E7E2D8]/80 text-[11px] text-[#64605A]">
+                    <span>Tikli Pcs (₹100 / Pcs)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={item.pcs ?? Math.round(item.amount / 100)}
+                      onChange={(e) => {
+                        const pcs = Math.max(
+                          0,
+                          parseInt(e.target.value, 10) || 0
+                        );
+                        handleUpdateOtherChargeMeta(item.id, {
+                          pcs,
+                          amount: pcs * 100,
+                        });
+                      }}
+                      className="w-20 rounded border border-[#D8D1C5] bg-white px-2 py-0.5 text-right font-mono tabular-nums text-xs focus:outline-none focus:border-[#9A722A]"
+                    />
+                  </div>
+                )}
+
+                {isSpecify && (
+                  <input
+                    type="text"
+                    value={item.note ?? ""}
+                    onChange={(e) =>
+                      handleUpdateOtherChargeMeta(item.id, {
+                        note: e.target.value,
+                      })
+                    }
+                    placeholder="Specify charge name..."
+                    className="w-full rounded border border-[#D8D1C5] bg-white px-2 py-1 text-xs focus:outline-none focus:border-[#9A722A]"
+                  />
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E6D5B3] bg-[#FDF9F0] px-3 py-2">
             <label className="text-xs font-semibold text-[#825F21] flex-1">

@@ -5,6 +5,7 @@ import {
   CustomerRequirement,
   FormulaConfig,
   LabourMode,
+  MaterialGroup,
   RoundingMode,
 } from "../types/quotation";
 import {
@@ -17,6 +18,7 @@ import {
 interface FormulaTabProps {
   formula: FormulaConfig;
   requirement: CustomerRequirement;
+  rateCard?: MaterialGroup[];
   onChange: (updated: FormulaConfig) => void;
   onGoToQuotation: () => void;
 }
@@ -32,10 +34,11 @@ const PURITY_TIERS = [
 export function FormulaTab({
   formula,
   requirement,
+  rateCard,
   onChange,
   onGoToQuotation,
 }: FormulaTabProps) {
-  const totals = calculateQuotationTotals(requirement, formula);
+  const totals = calculateQuotationTotals(requirement, formula, rateCard);
   const base24Kt10g =
     formula.gold24Kt10gWithGst + formula.retailAlloyCharges10g;
 

@@ -9,6 +9,7 @@ import {
 } from "../types/quotation";
 import {
   calcStoneAmount,
+  calcStoneGroupSummaries,
   calcStoneTotalWeight,
   calculateQuotationTotals,
   formatINR,
@@ -54,10 +55,18 @@ export function QuotationDocument({
   formula,
   versionBadge,
 }: QuotationDocumentProps) {
-  const totals = calculateQuotationTotals(requirement, formula);
+  const totals = calculateQuotationTotals(requirement, formula, rateCard);
   const baseTotals = baseRequirement
-    ? calculateQuotationTotals(baseRequirement, formula)
+    ? calculateQuotationTotals(baseRequirement, formula, rateCard)
     : null;
+  const groupSummaries = calcStoneGroupSummaries(requirement.stones);
+  const baseGroupSummaries = baseRequirement
+    ? calcStoneGroupSummaries(baseRequirement.stones)
+    : null;
+  const activeGroupSummaries = groupSummaries.filter((g) => {
+    const baseG = baseGroupSummaries?.find((b) => b.group === g.group);
+    return g.rowCount > 0 || (baseG?.rowCount ?? 0) > 0;
+  });
 
   const findGoldName = (catId: string) =>
     rateCard
@@ -168,7 +177,16 @@ export function QuotationDocument({
                 {requirement.productName || "—"}
               </span>
               <span className="block text-[#64605A]">
-                Size: {requirement.productSize || "—"}
+                Size:{" "}
+                <DiffText
+                  changed={Boolean(
+                    baseRequirement &&
+                      (baseRequirement.productSize || "") !==
+                        (requirement.productSize || "")
+                  )}
+                  oldValue={baseRequirement?.productSize || "—"}
+                  newValue={requirement.productSize || "—"}
+                />
               </span>
             </div>
             <div>
@@ -189,7 +207,15 @@ export function QuotationDocument({
             <div>
               <span className="text-[#8C867D] block">Client Remark</span>
               <span className="text-[#18181B]">
-                {requirement.clientRemark || "—"}
+                <DiffText
+                  changed={Boolean(
+                    baseRequirement &&
+                      (baseRequirement.clientRemark || "") !==
+                        (requirement.clientRemark || "")
+                  )}
+                  oldValue={baseRequirement?.clientRemark || "—"}
+                  newValue={requirement.clientRemark || "—"}
+                />
               </span>
             </div>
           </div>
@@ -376,12 +402,17 @@ export function QuotationDocument({
                   const baseItem = baseRequirement?.otherCharges.find(
                     (c) => c.id === item.id
                   );
+                  const displayLabel = item.note?.trim()
+                    ? `${item.label}: ${item.note.trim()}`
+                    : item.pcs && item.pcs > 0
+                    ? `${item.label} (${item.pcs} Pcs)`
+                    : item.label;
                   return (
                     <div
                       key={item.id}
                       className="flex justify-between gap-3 px-4 py-2"
                     >
-                      <span className="text-[#64605A]">{item.label}</span>
+                      <span className="text-[#64605A]">{displayLabel}</span>
                       <span className="font-mono tabular-nums font-medium text-right">
                         <DiffText
                           changed={Boolean(
@@ -443,6 +474,82 @@ export function QuotationDocument({
             </span>
           </div>
 
+          {/* 4-Group Stone Summary Cards */}
+          {activeGroupSummaries.length > 0 && (
+            <div className="p-3 bg-[#FDFBF7] border-b border-[#E7E2D8] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {activeGroupSummaries.map((grp) => {
+                const baseGrp = baseGroupSummaries?.find(
+                  (b) => b.group === grp.group
+                );
+                return (
+                  <div
+                    key={grp.group}
+                    className="rounded-lg border border-[#E7E2D8] bg-white px-3 py-2 text-[11px] space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2 pb-1 border-b border-[#F0ECE3]">
+                      <span className="font-semibold text-[#18181B]">
+                        {grp.group}
+                      </span>
+                      <span className="font-mono font-bold text-[#9A722A] tabular-nums">
+                        <DiffText
+                          changed={Boolean(
+                            baseGrp &&
+                              numChanged(baseGrp.totalAmount, grp.totalAmount)
+                          )}
+                          oldValue={formatINR(baseGrp?.totalAmount ?? 0)}
+                          newValue={formatINR(grp.totalAmount)}
+                        />
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-[#64605A]">
+                      <span>Pcs / Avg Wt</span>
+                      <span className="font-mono tabular-nums text-[#18181B]">
+                        <DiffText
+                          changed={Boolean(
+                            baseGrp &&
+                              (numChanged(baseGrp.totalPcs, grp.totalPcs, 0) ||
+                                numChanged(baseGrp.avgWtPerPcs, grp.avgWtPerPcs))
+                          )}
+                          oldValue={`${baseGrp?.totalPcs ?? 0} · ${formatNumber(
+                            baseGrp?.avgWtPerPcs ?? 0,
+                            3
+                          )}`}
+                          newValue={`${grp.totalPcs} · ${formatNumber(
+                            grp.avgWtPerPcs,
+                            3
+                          )}`}
+                        />
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-[#64605A]">
+                      <span>Total Wt / Avg Rate</span>
+                      <span className="font-mono tabular-nums text-[#18181B]">
+                        <DiffText
+                          changed={Boolean(
+                            baseGrp &&
+                              (numChanged(baseGrp.totalWeight, grp.totalWeight) ||
+                                numChanged(
+                                  baseGrp.avgRatePerUnit,
+                                  grp.avgRatePerUnit
+                                ))
+                          )}
+                          oldValue={`${formatNumber(
+                            baseGrp?.totalWeight ?? 0,
+                            3
+                          )} · ${formatINR(baseGrp?.avgRatePerUnit ?? 0)}`}
+                          newValue={`${formatNumber(
+                            grp.totalWeight,
+                            3
+                          )} · ${formatINR(grp.avgRatePerUnit)}`}
+                        />
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
@@ -453,6 +560,7 @@ export function QuotationDocument({
                   <th className="py-2 px-3">Place</th>
                   <th className="py-2 px-3">MM</th>
                   <th className="py-2 px-3">Col / Clr</th>
+                  <th className="py-2 px-3">Cutting</th>
                   <th className="py-2 px-3 text-right">Pcs</th>
                   <th className="py-2 px-3 text-right">Wt/Pcs</th>
                   <th className="py-2 px-3 text-right">Total Wt</th>
@@ -528,6 +636,16 @@ export function QuotationDocument({
                           newValue={`${row.colour} / ${row.clarity}`}
                         />
                       </td>
+                      <td className="py-2 px-3 text-[#64605A]">
+                        <DiffText
+                          changed={Boolean(
+                            baseRow &&
+                              (baseRow.cutting || "") !== (row.cutting || "")
+                          )}
+                          oldValue={baseRow?.cutting || "—"}
+                          newValue={row.cutting || "—"}
+                        />
+                      </td>
                       <td className="py-2 px-3 text-right font-mono tabular-nums">
                         <DiffText
                           changed={Boolean(
@@ -596,6 +714,7 @@ export function QuotationDocument({
                     <td className="py-2 px-3">
                       {removed.colour} / {removed.clarity}
                     </td>
+                    <td className="py-2 px-3">{removed.cutting || "—"}</td>
                     <td className="py-2 px-3 text-right font-mono tabular-nums">
                       {removed.pcs}
                     </td>
@@ -618,7 +737,7 @@ export function QuotationDocument({
               <tfoot>
                 {totals.stoneSettingCharges > 0 && (
                   <tr className="bg-[#FDFBF7] border-t border-[#E7E2D8] text-xs">
-                    <td colSpan={10} className="py-2 px-3 text-right text-[#64605A]">
+                    <td colSpan={11} className="py-2 px-3 text-right text-[#64605A]">
                       Stone Setting Charges ({totals.totalStonePcs} Pcs)
                     </td>
                     <td className="py-2 px-3 text-right font-mono tabular-nums">
@@ -640,7 +759,7 @@ export function QuotationDocument({
                 )}
                 {totals.stoneAdjustmentAmount !== 0 && (
                   <tr className="bg-[#FDFBF7] border-t border-[#E7E2D8] text-xs">
-                    <td colSpan={10} className="py-2 px-3 text-right text-[#64605A]">
+                    <td colSpan={11} className="py-2 px-3 text-right text-[#64605A]">
                       Stone Markup / Discount Adjustment
                     </td>
                     <td className="py-2 px-3 text-right font-mono tabular-nums">
@@ -665,7 +784,7 @@ export function QuotationDocument({
                   </tr>
                 )}
                 <tr className="bg-[#FAF8F5] border-t border-[#E7E2D8] font-semibold">
-                  <td colSpan={10} className="py-2.5 px-3 text-right">
+                  <td colSpan={11} className="py-2.5 px-3 text-right">
                     Total Diamond, Solitaire &amp; Gemstone Amount
                   </td>
                   <td className="py-2.5 px-3 text-right font-mono tabular-nums">
@@ -691,6 +810,24 @@ export function QuotationDocument({
         <section className="flex justify-end">
           <div className="w-full sm:w-96 border border-[#E6D5B3] rounded-lg overflow-hidden bg-[#FDF9F0]">
             <div className="divide-y divide-[#EDE2C9] text-xs">
+              <div className="flex justify-between gap-3 px-4 py-2.5">
+                <span className="text-[#4A4742]">
+                  Total (Without Diamonds)
+                </span>
+                <span className="font-mono font-semibold tabular-nums text-[#18181B] text-right">
+                  <DiffText
+                    changed={Boolean(
+                      baseTotals &&
+                        numChanged(
+                          baseTotals.totalWithoutDiamonds,
+                          totals.totalWithoutDiamonds
+                        )
+                    )}
+                    oldValue={formatINR(baseTotals?.totalWithoutDiamonds ?? 0)}
+                    newValue={formatINR(totals.totalWithoutDiamonds)}
+                  />
+                </span>
+              </div>
               <div className="flex justify-between gap-3 px-4 py-2.5">
                 <span className="text-[#4A4742]">Product Total Amount</span>
                 <span className="font-mono font-semibold tabular-nums text-[#18181B] text-right">

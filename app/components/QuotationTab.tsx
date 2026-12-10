@@ -60,7 +60,8 @@ export function QuotationTab({
 
   const baseTotals = calculateQuotationTotals(
     baseVersion.requirement,
-    formula
+    formula,
+    rateCard
   );
 
   const customVersions = versions.filter((v) => !v.isBase);
@@ -130,11 +131,15 @@ export function QuotationTab({
               const confirmedVer = itemVersions.find((v) => v.isConfirmed);
               const baseTotal = calculateQuotationTotals(
                 item,
-                formula
+                formula,
+                rateCard
               ).estimatedInvoiceAmount;
               const confirmedTotal = confirmedVer
-                ? calculateQuotationTotals(confirmedVer.requirement, formula)
-                    .estimatedInvoiceAmount
+                ? calculateQuotationTotals(
+                    confirmedVer.requirement,
+                    formula,
+                    rateCard
+                  ).estimatedInvoiceAmount
                 : null;
 
               return (
@@ -358,7 +363,8 @@ export function QuotationTab({
             const isSelected = ver.id === activeVersion.id;
             const verTotal = calculateQuotationTotals(
               ver.requirement,
-              formula
+              formula,
+              rateCard
             ).estimatedInvoiceAmount;
             const verDelta = verTotal - baseTotals.estimatedInvoiceAmount;
 
