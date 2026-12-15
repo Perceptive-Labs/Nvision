@@ -150,7 +150,7 @@ function QuotationDetailContent() {
   };
 
   const handleSelectModule = (id: ModuleId) => {
-    router.push(`/?tab=${encodeURIComponent(id)}`);
+    router.push(`/requirements?tab=${encodeURIComponent(id)}`);
   };
 
   const handleResetDemo = () => {
@@ -162,7 +162,7 @@ function QuotationDetailContent() {
     setVersionsByQuote({
       [INITIAL_REQUIREMENT.id]: [buildBaseVersion(INITIAL_REQUIREMENT)],
     });
-    router.push("/?tab=quotation");
+    router.push("/requirements?tab=quotation");
   };
 
   return (
@@ -198,7 +198,7 @@ function QuotationDetailContent() {
         formula={formula}
         onViewModeChange={(mode) => {
           if (mode === "list") {
-            router.push("/?tab=quotation");
+            router.push("/requirements?tab=quotation");
           }
         }}
         onSelectRequirement={(id) => {
@@ -213,7 +213,7 @@ function QuotationDetailContent() {
         }}
         onApplyVersion={handleApplyCustomerVersion}
         onBackToEdit={() =>
-          router.push(`/requirement?id=${encodeURIComponent(activeRequirement.id)}`)
+          router.push(`/requirements/detail?id=${encodeURIComponent(activeRequirement.id)}`)
         }
       />
     </SellerShell>
