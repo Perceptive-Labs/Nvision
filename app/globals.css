@@ -269,3 +269,24 @@ body {
     border-color: #d4d4d8 !important;
   }
 }
+
+/* Storefront "Shop the Look" hotspot pulse (copied timing: 2s, ease, forever). */
+@keyframes nv-hotspot {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.9);
+  }
+}
+
+/* Storefront trust-mark strip: two identical copies, so -50% loops seamlessly. */
+@keyframes nv-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

@@ -13,15 +13,15 @@ import {
   INITIAL_RATE_CARD,
   INITIAL_REQUIREMENT,
   createBlankRequirement,
-} from "../data/demoData";
+} from "../../data/demoData";
 import {
   CustomerRequirement,
   FormulaConfig,
   MaterialGroup,
   QuoteVersion,
-} from "../types/quotation";
-import { SellerShell, ModuleId } from "../components/SellerShell";
-import { RequirementCardTab } from "../components/RequirementCardTab";
+} from "../../types/quotation";
+import { SellerShell, ModuleId } from "../../components/SellerShell";
+import { RequirementCardTab } from "../../components/RequirementCardTab";
 import {
   NVISION_STORAGE_EVENT,
   STORAGE_KEYS,
@@ -32,7 +32,7 @@ import {
   loadAllVersionsByQuote,
   loadSellerState,
   saveSellerState,
-} from "../utils/demoStorage";
+} from "../../utils/demoStorage";
 
 function RequirementDetailContent() {
   const router = useRouter();
@@ -201,7 +201,7 @@ function RequirementDetailContent() {
 
     if (wasNew) {
       router.replace(
-        `/requirement?id=${encodeURIComponent(draftRequirement.id)}`
+        `/requirements/detail?id=${encodeURIComponent(draftRequirement.id)}`
       );
     }
   };
@@ -253,11 +253,11 @@ function RequirementDetailContent() {
       formula,
     });
     deleteVersionsForQuote(id);
-    router.push("/?tab=requirement");
+    router.push("/requirements?tab=requirement");
   };
 
   const handleSelectModule = (id: ModuleId) => {
-    router.push(`/?tab=${encodeURIComponent(id)}`);
+    router.push(`/requirements?tab=${encodeURIComponent(id)}`);
   };
 
   const handleResetDemo = () => {
@@ -271,7 +271,7 @@ function RequirementDetailContent() {
     setVersionsByQuote({
       [INITIAL_REQUIREMENT.id]: [buildBaseVersion(INITIAL_REQUIREMENT)],
     });
-    router.push("/?tab=requirement");
+    router.push("/requirements?tab=requirement");
   };
 
   return (
@@ -316,12 +316,12 @@ function RequirementDetailContent() {
         justSaved={justSaved}
         onViewModeChange={(mode) => {
           if (mode === "list") {
-            router.push("/?tab=requirement");
+            router.push("/requirements?tab=requirement");
           }
         }}
         onSelectRequirement={(id) => {
           setActiveRequirementId(id);
-          router.push(`/requirement?id=${encodeURIComponent(id)}`);
+          router.push(`/requirements/detail?id=${encodeURIComponent(id)}`);
         }}
         onCreateRequirement={handleCreateRequirement}
         onDeleteRequirement={handleDeleteRequirement}

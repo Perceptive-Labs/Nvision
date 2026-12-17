@@ -293,7 +293,7 @@ export default function CustomerQuotePage() {
         <div className="w-full px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
-              href="/"
+              href="/requirements"
               className="inline-flex items-center gap-1.5 text-xs font-medium text-nv-ink-3 hover:text-nv-ink transition-colors mr-1"
             >
               <svg
